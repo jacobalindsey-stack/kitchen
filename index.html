@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html manifest="kitchen.appcache">
+<html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
@@ -221,6 +221,10 @@ ol.steps li.done { opacity: .4; }
 #alarmLabel { font-size: 28px; font-weight: 600; margin-top: 6px; min-height: 34px; }
 #alarm p { margin: 30px 0 0; font-size: 20px; opacity: .7; }
 
+/* on-screen errors (no console on the iPad) */
+#err { position: absolute; left: 12px; right: 12px; top: 24px; z-index: 100; display: none; pointer-events: none;
+  padding: 10px 14px; border-radius: 12px; background: rgba(70,0,0,.85); color: #ffd2c8; font-size: 14px; line-height: 1.35; }
+
 /* toast */
 #toast {
   position: absolute; left: 50%; bottom: 44px; z-index: 60; padding: 14px 26px; border-radius: 28px;
@@ -290,7 +294,7 @@ ol.steps li.done { opacity: .4; }
       <button class="pill preset" data-min="45">45<small>m</small></button>
       <button class="pill preset" data-min="60">60<small>m</small></button>
     </div>
-    <div class="hint">Tap a preset to start. No sound? Check the side switch and volume.</div>
+    <div class="hint">Tap a preset to start. No sound? Turn the volume up. <span id="ver"></span></div>
   </div>
 </div>
 
@@ -320,6 +324,8 @@ ol.steps li.done { opacity: .4; }
 </div>
 
 <div id="toast"></div>
+<div id="err"></div>
+<audio id="chimeAudio" src="chime.wav" preload="auto" loop></audio>
 
 <!--
   ================= RECIPES =================
@@ -413,8 +419,19 @@ Pour the mix over the browned butter
 </script>
 
 <script>
+window.onerror = function (msg, src, line) {
+  try {
+    var el = document.getElementById('err');
+    el.style.display = 'block';
+    el.textContent = 'Error: ' + msg + (line ? ' (line ' + line + ')' : '');
+  } catch (e) { /* nothing else to do */ }
+  return false;
+};
+</script>
+<script>
 (function () {
   'use strict';
+  var APP_VERSION = '6';
 
   /* ================= helpers ================= */
   function $(id) { return document.getElementById(id); }
@@ -788,7 +805,12 @@ Pour the mix over the browned butter
   var AC = window.AudioContext || window.webkitAudioContext;
   var actx = null;
 
+  var chimeAudio = document.getElementById('chimeAudio'), audioUnlocked = false;
+
   function unlockAudio() {
+    if (chimeAudio && !audioUnlocked && T.mode !== 'ringing') {
+      try { chimeAudio.play(); chimeAudio.pause(); audioUnlocked = true; } catch (e) { /* try again next tap */ }
+    }
     if (!AC) { return; }
     try {
       if (!actx) { actx = new AC(); }
@@ -906,13 +928,23 @@ Pour the mix over the browned butter
     saveTimer();
     alarmLabel.textContent = T.label;
     alarm.style.display = 'block';
-    chime();
-    ringIv = setInterval(chime, 2200);
+    var played = false;
+    if (chimeAudio) {
+      try { chimeAudio.currentTime = 0; } catch (e) { /* not loaded yet */ }
+      try { chimeAudio.play(); played = true; } catch (e) { played = false; }
+    }
+    // if the audio file didn't start, fall back to the synthesized chime
+    setTimeout(function () {
+      if (T.mode === 'ringing' && (!played || chimeAudio.paused)) { chime(); ringIv = setInterval(chime, 2200); }
+    }, 600);
     ringStop = setTimeout(stopRing, 10 * 60 * 1000);
   }
   function stopRing() {
     clearInterval(ringIv);
     clearTimeout(ringStop);
+    if (chimeAudio) {
+      try { chimeAudio.pause(); chimeAudio.currentTime = 0; } catch (e) { /* ignore */ }
+    }
     alarm.style.display = 'none';
     resetTimer();
   }
@@ -1088,18 +1120,22 @@ Pour the mix over the browned butter
     toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
   }
 
-  /* ================= offline cache updates ================= */
-  var appCache = window.applicationCache;
-  var pendingReload = false;
+  /* ================= updates: reload when a newer version is published ================= */
+  var pendingVersion = '';
   function maybeReload() {
-    if (pendingReload && T.mode === 'idle' && !anyPanelOpen()) {
-      try { appCache.swapCache(); } catch (e) { /* ignore */ }
-      window.location.reload();
+    if (pendingVersion && T.mode === 'idle' && !anyPanelOpen()) {
+      // a fresh query string sidesteps any cached copy of the page
+      window.location.replace(window.location.pathname + '?v=' + encodeURIComponent(pendingVersion));
     }
   }
-  if (appCache) {
-    appCache.addEventListener('updateready', function () { pendingReload = true; }, false);
-    setInterval(function () { try { appCache.update(); } catch (e) { /* not cached */ } }, 30 * 60 * 1000);
+  function checkVersion() {
+    var x = new XMLHttpRequest();
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) { return; }
+      var v = (x.responseText || '').replace(/\s+/g, '');
+      if (/^[\w.-]{1,20}$/.test(v) && v !== APP_VERSION) { pendingVersion = v; maybeReload(); }
+    };
+    try { x.open('GET', 'version.txt?ts=' + now(), true); x.send(); } catch (e) { /* offline */ }
   }
 
   /* ================= events ================= */
@@ -1176,6 +1212,9 @@ Pour the mix over the browned butter
   setTimeout(function () { body.classList.add('ready'); }, 600);
   loadWeather();
   setInterval(loadWeather, 15 * 60 * 1000);
+  $('ver').textContent = 'v' + APP_VERSION;
+  setInterval(checkVersion, 10 * 60 * 1000);
+  setTimeout(checkVersion, 20 * 1000);
 })();
 </script>
 </body>
