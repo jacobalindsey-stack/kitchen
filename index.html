@@ -58,6 +58,32 @@ button {
   100% { transform: translate3d(4%, -8%, 0) scale(1.1); }
 }
 
+/* ---------- sun arcs + horizon ---------- */
+#arcs { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; color: #f6f2ea; }
+#arcs svg { display: block; }
+#arcs text { font-size: 13px; font-weight: 500; letter-spacing: .04em; }
+body.day #arcs { color: #1d2540; }
+body.ready #arcs { -webkit-transition: color 3s; transition: color 3s; }
+
+/* ---------- rain / snow ---------- */
+#precip { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: hidden; display: none; pointer-events: none; }
+body.rain #precip, body.snow #precip { display: block; }
+.drop {
+  position: absolute; top: -90px; width: 1px; height: 70px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0), rgba(255,255,255,.5));
+  -webkit-animation: fall 1.6s linear infinite; animation: fall 1.6s linear infinite;
+}
+body.day .drop { background: linear-gradient(to bottom, rgba(30,40,70,0), rgba(30,40,70,.35)); }
+@-webkit-keyframes fall { from { -webkit-transform: translate3d(0,0,0) rotate(6deg); } to { -webkit-transform: translate3d(-140px,1250px,0) rotate(6deg); } }
+@keyframes fall { from { transform: translate3d(0,0,0) rotate(6deg); } to { transform: translate3d(-140px,1250px,0) rotate(6deg); } }
+body.snow .drop {
+  width: 5px; height: 5px; border-radius: 3px; background: rgba(255,255,255,.9);
+  -webkit-animation-name: drift; animation-name: drift;
+  -webkit-animation-duration: 12s !important; animation-duration: 12s !important;
+}
+@-webkit-keyframes drift { 0% { -webkit-transform: translate3d(0,0,0); } 50% { -webkit-transform: translate3d(40px,625px,0); } 100% { -webkit-transform: translate3d(-10px,1250px,0); } }
+@keyframes drift { 0% { transform: translate3d(0,0,0); } 50% { transform: translate3d(40px,625px,0); } 100% { transform: translate3d(-10px,1250px,0); } }
+
 /* ---------- clock ---------- */
 #clock {
   position: absolute; left: 50%; top: 50%;
@@ -69,6 +95,7 @@ body.ready #clock { -webkit-transition: color 3s; transition: color 3s; }
 #time { font-weight: 200; line-height: 1; letter-spacing: -0.03em; -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; }
 #ampm { display: inline-block; vertical-align: top; font-size: .17em; font-weight: 500; letter-spacing: .1em; margin: .55em 0 0 .25em; opacity: .8; }
 #date { font-weight: 400; opacity: .88; }
+#wx { display: none; font-weight: 500; opacity: .85; -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; }
 #phase { text-transform: uppercase; letter-spacing: .38em; font-weight: 600; opacity: .62; }
 body.day #clock { color: #1d2540; text-shadow: 0 1px 18px rgba(255,255,255,.25); }
 
@@ -211,10 +238,13 @@ ol.steps li.done { opacity: .4; }
 <div id="orbA" class="orb"></div>
 <div id="orbB" class="orb"></div>
 <div id="glow" class="orb"></div>
+<div id="arcs"></div>
+<div id="precip"></div>
 
 <div id="clock">
   <div id="time"><span id="timeTxt">12:00</span><span id="ampm">PM</span></div>
   <div id="date"></div>
+  <div id="wx"></div>
   <div id="phase"></div>
 </div>
 
@@ -424,6 +454,7 @@ Pour the mix over the browned butter
   /* ================= elements ================= */
   var body = document.body;
   var sky = $('sky'), orbA = $('orbA'), orbB = $('orbB'), glow = $('glow');
+  var clockEl = $('clock');
   var timeTxt = $('timeTxt'), ampmEl = $('ampm'), timeEl = $('time'), dateEl = $('date'), phaseEl = $('phase');
   var timerBtn = $('timerBtn'), timerLbl = $('timerLbl'), ringArc = $('ringArc');
   var timerPanel = $('timerPanel'), recipesPanel = $('recipesPanel');
@@ -484,27 +515,220 @@ Pour the mix over the browned butter
     return 'night';
   }
 
-  function placeGlow(d) {
-    var h = d.getHours() + d.getMinutes() / 60;
-    var isDay = h >= 6 && h < 18;
-    var t = isDay ? (h - 6) / 12 : ((h + 6) % 24) / 12;
-    var x = W * (0.12 + 0.76 * t);
-    var y = H * (0.8 - 0.55 * Math.sin(Math.PI * t));
+  /* ================= the real sun (Charleston) ================= */
+  var LAT = 32.8, LON = -80.0;   // 29403, rounded to about 10 km
+  var RAD = Math.PI / 180;
+  var arcsEl = $('arcs'), wxEl = $('wx'), precipEl = $('precip');
+  var horizonY = 600, ppd = 3;
+  var days = { key: '' };
+
+  // solar elevation in degrees (good to a fraction of a degree)
+  function sunElev(ms) {
+    var d = ms / 86400000 - 10957.5;
+    var g = (357.529 + 0.98560028 * d) * RAD;
+    var q = 280.459 + 0.98564736 * d;
+    var L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * RAD;
+    var e = (23.439 - 0.00000036 * d) * RAD;
+    var ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L));
+    var dec = Math.asin(Math.sin(e) * Math.sin(L));
+    var gmst = (18.697374558 + 24.06570982441908 * d) % 24;
+    var ha = (gmst * 15 + LON) * RAD - ra;
+    var lat = LAT * RAD;
+    return Math.asin(Math.sin(lat) * Math.sin(dec) + Math.cos(lat) * Math.cos(dec) * Math.cos(ha)) / RAD;
+  }
+  function crossing(lo, hi) {
+    for (var i = 0; i < 22; i++) {
+      var mid = (lo + hi) / 2;
+      if ((sunElev(lo) + 0.833) * (sunElev(mid) + 0.833) <= 0) { hi = mid; } else { lo = mid; }
+    }
+    return (lo + hi) / 2;
+  }
+  function dayInfo(y, mo, dd) {
+    var start = new Date(y, mo, dd).getTime(), end = new Date(y, mo, dd + 1).getTime();
+    var pts = [], rise = 0, set = 0, prev = null;
+    for (var t = start; t <= end; t += 600000) {
+      var el = sunElev(t);
+      if (prev) {
+        if (prev[1] + 0.833 < 0 && el + 0.833 >= 0) { rise = crossing(prev[0], t); }
+        if (prev[1] + 0.833 >= 0 && el + 0.833 < 0) { set = crossing(prev[0], t); }
+      }
+      prev = [t, el];
+      pts.push(prev);
+    }
+    return { start: start, end: end, pts: pts, rise: rise, set: set };
+  }
+  function ensureDays(d) {
+    var y = d.getFullYear(), mo = d.getMonth(), dd = d.getDate();
+    var key = y + '-' + mo + '-' + dd;
+    if (days.key === key) { return; }
+    days = { key: key, today: dayInfo(y, mo, dd), yesterday: dayInfo(y, mo, dd - 1), june: dayInfo(y, 5, 21), dec: dayInfo(y, 11, 21) };
+  }
+  function xAt(info, ms) { return (ms - info.start) / (info.end - info.start) * W; }
+  function yAt(el) { return horizonY - el * ppd; }
+  function f1(n) { return n.toFixed(1); }
+
+  function arcPath(info, until) {
+    if (!info.rise || !info.set) { return ''; }
+    var end = until ? Math.min(until, info.set) : info.set;
+    if (end <= info.rise) { return ''; }
+    var p = 'M' + f1(xAt(info, info.rise)) + ' ' + f1(horizonY);
+    for (var i = 0; i < info.pts.length; i++) {
+      var pt = info.pts[i];
+      if (pt[0] > info.rise && pt[0] < end) { p += ' L' + f1(xAt(info, pt[0])) + ' ' + f1(yAt(Math.max(0, pt[1]))); }
+    }
+    return p + ' L' + f1(xAt(info, end)) + ' ' + f1(yAt(Math.max(0, sunElev(end))));
+  }
+  function clock12(ms) {
+    var d = new Date(ms), h = d.getHours() % 12;
+    if (h === 0) { h = 12; }
+    return h + ':' + pad2(d.getMinutes());
+  }
+  function daylightText() {
+    var t = days.today, y = days.yesterday;
+    if (!t.rise || !t.set) { return ''; }
+    var len = t.set - t.rise, mins = Math.round(len / 60000);
+    var txt = Math.floor(mins / 60) + 'h ' + pad2(mins % 60) + 'm daylight';
+    if (y.rise && y.set) {
+      var diff = Math.round((len - (y.set - y.rise)) / 1000), a = Math.abs(diff);
+      var amt = a >= 60 ? Math.floor(a / 60) + 'm ' + (a % 60) + 's' : a + 's';
+      txt += ' \u00b7 ' + (diff < 0 ? '\u2212' : '+') + amt;
+    }
+    return txt;
+  }
+
+  function renderArcs(ms, sunColor) {
+    var t = days.today;
+    var el = sunElev(ms), up = el > -0.833;
+    var sx = xAt(t, ms), sy = yAt(el), hy = f1(horizonY), ly = f1(horizonY + 23);
+    var s = '<svg width="' + W + '" height="' + H + '" viewBox="0 0 ' + W + ' ' + H + '" fill="none">';
+    s += '<path d="' + arcPath(days.june) + '" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="1 6" stroke-linecap="round"/>';
+    s += '<path d="' + arcPath(days.dec) + '" stroke="currentColor" stroke-opacity=".22" stroke-width="1.2" stroke-dasharray="1 6" stroke-linecap="round"/>';
+    s += '<path d="' + arcPath(t) + '" stroke="currentColor" stroke-opacity=".3" stroke-width="1.5"/>';
+    var done = arcPath(t, ms);
+    if (done) { s += '<path d="' + done + '" stroke="currentColor" stroke-opacity=".75" stroke-width="2" stroke-linecap="round"/>'; }
+    s += '<line x1="0" y1="' + hy + '" x2="' + W + '" y2="' + hy + '" stroke="currentColor" stroke-opacity=".4" stroke-width="1"/>';
+    if (up) {
+      s += '<circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="7" fill="' + sunColor + '" stroke="currentColor" stroke-opacity=".35"/>';
+    } else if (sy < H) {
+      s += '<circle cx="' + f1(sx) + '" cy="' + f1(sy) + '" r="4" fill="currentColor" fill-opacity=".28"/>';
+    }
+    if (t.rise && t.set) {
+      var xr = xAt(t, t.rise), xs = xAt(t, t.set);
+      s += '<text x="' + f1(xr) + '" y="' + ly + '" text-anchor="middle" fill="currentColor" fill-opacity=".6">' + clock12(t.rise) + '</text>';
+      s += '<text x="' + f1(xs) + '" y="' + ly + '" text-anchor="middle" fill="currentColor" fill-opacity=".6">' + clock12(t.set) + '</text>';
+      s += '<text x="' + f1((xr + xs) / 2) + '" y="' + ly + '" text-anchor="middle" fill="currentColor" fill-opacity=".42">' + daylightText() + '</text>';
+    }
+    arcsEl.innerHTML = s + '</svg>';
+  }
+
+  // the glow is the sun by day; by night it is a moon riding opposite it
+  function placeGlow(ms, dim) {
+    var t = days.today, el = sunElev(ms), up = el > -0.833;
+    var x = xAt(t, ms), y = yAt(el);
+    if (!up) { x = (x + W / 2) % W; y = horizonY + el * ppd * 0.7; }
     setTransform(glow, 'translate3d(' + Math.round(x - glowSize / 2) + 'px,' + Math.round(y - glowSize / 2) + 'px,0)');
-    glow.style.opacity = isDay ? '0.9' : '0.55';
+    glow.style.opacity = String((up ? 0.9 : 0.5) * (1 - 0.6 * dim));
+  }
+
+  // stretch the colour schedule so sunrise and sunset colours land at the real times
+  function virtualHour(ms) {
+    var t = days.today;
+    var R = (t.rise - t.start) / 3600000, S = (t.set - t.start) / 3600000, h = (ms - t.start) / 3600000;
+    var VR = 6.75, VS = 18.6;
+    if (!t.rise || !t.set) { return h; }
+    if (h >= R && h <= S) { return VR + (h - R) / (S - R) * (VS - VR); }
+    var since = h > S ? h - S : h + 24 - S;
+    return (VS + since / (24 - (S - R)) * (24 - (VS - VR))) % 24;
+  }
+
+  /* ================= weather (written hourly by a GitHub job) ================= */
+  var WX = fetchStore('kitchenWx');
+  function localKey(d, withHour) {
+    var k = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    return withHour ? k + 'T' + pad2(d.getHours()) : k;
+  }
+  function parseLocal(str) {
+    var m = /^(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/.exec(str || '');
+    return m ? new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]).getTime() : 0;
+  }
+  function wxFresh() { return !!(WX && WX.updated && now() - parseLocal(WX.updated) < 12 * 3600000); }
+  function wetKind(code) {
+    if ((code >= 71 && code <= 77) || code === 85 || code === 86) { return 'snow'; }
+    if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) { return 'rain'; }
+    return '';
+  }
+  function moodNow(d) {
+    if (!wxFresh() || !WX.hours) { return { cloud: 0, kind: '' }; }
+    var key = localKey(d, true);
+    for (var i = 0; i < WX.hours.length; i++) {
+      var h = WX.hours[i];
+      if (h[0] === key) { return { cloud: h[1] || 0, kind: wetKind(h[3]) }; }
+    }
+    return { cloud: 0, kind: '' };
+  }
+  function renderWx(d) {
+    var txt = '';
+    if (wxFresh() && WX.days) {
+      var later = d.getHours() >= 15;
+      var key = localKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + (later ? 1 : 0)), false);
+      for (var i = 0; i < WX.days.length; i++) {
+        var w = WX.days[i];
+        if (w.date === key) {
+          txt = (later ? 'Tomorrow' : 'Today') + ' \u00b7 ' + w.hi + '\u00b0 / ' + w.lo + '\u00b0' + (w.note ? ' \u00b7 ' + w.note : '');
+        }
+      }
+    }
+    if (wxEl.textContent !== txt) { wxEl.textContent = txt; }
+    wxEl.style.display = txt ? 'block' : 'none';
+  }
+  function loadWeather() {
+    var x = new XMLHttpRequest();
+    x.onreadystatechange = function () {
+      if (x.readyState !== 4 || x.status !== 200) { return; }
+      try {
+        var j = JSON.parse(x.responseText);
+        if (j && j.days) { WX = j; store('kitchenWx', j); updateClock(true); }
+      } catch (e) { /* keep the last good forecast */ }
+    };
+    try { x.open('GET', 'weather.json?ts=' + now(), true); x.send(); } catch (e) { /* offline */ }
+  }
+  (function makeDrops() {
+    var html = '';
+    for (var i = 0; i < 26; i++) {
+      var left = Math.round(Math.random() * 115), dur = (1.3 + Math.random() * 0.9).toFixed(2), delay = (-Math.random() * 12).toFixed(2);
+      html += '<span class="drop" style="left:' + left + '%;-webkit-animation-duration:' + dur + 's;animation-duration:' + dur +
+        's;-webkit-animation-delay:' + delay + 's;animation-delay:' + delay + 's"></span>';
+    }
+    precipEl.innerHTML = html;
+  })();
+
+  function greyish(c, k) {
+    var l = Math.round(0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]);
+    return mix(c, [l, l, l], k);
   }
 
   function updateSky(d) {
-    var hour = d.getHours() + d.getMinutes() / 60;
-    var s = skyAt(hour);
-    sky.style.backgroundImage = 'linear-gradient(to bottom, ' + rgb(s.top) + ' 0%, ' + rgb(s.bottom) + ' 100%)';
-    sky.style.backgroundColor = rgb(s.bottom);
-    orbA.style.backgroundImage = 'radial-gradient(circle, ' + rgba(s.a, 0.85) + ' 0%, ' + rgba(s.a, 0.35) + ' 35%, ' + rgba(s.a, 0) + ' 70%)';
-    orbB.style.backgroundImage = 'radial-gradient(circle, ' + rgba(s.b, 0.85) + ' 0%, ' + rgba(s.b, 0.35) + ' 35%, ' + rgba(s.b, 0) + ' 70%)';
-    glow.style.backgroundImage = 'radial-gradient(circle, ' + rgba(s.glow, 0.95) + ' 0%, ' + rgba(s.glow, 0.45) + ' 18%, ' + rgba(s.glow, 0.12) + ' 42%, ' + rgba(s.glow, 0) + ' 68%)';
-    setCls(body, 'day', lum(mix(s.top, s.bottom, 0.5)) > 0.56);
-    phaseEl.textContent = phaseName(hour);
-    placeGlow(d);
+    var ms = d.getTime();
+    ensureDays(d);
+    var v = virtualHour(ms);
+    var s = skyAt(v);
+    var mood = moodNow(d);
+    var k = Math.max(0, (mood.cloud - 40) / 60) * 0.55;
+    if (mood.kind) { k = Math.max(k, 0.5); }
+    var top = greyish(s.top, k), bottom = greyish(s.bottom, k), ca = greyish(s.a, k), cb = greyish(s.b, k), cg = greyish(s.glow, k * 0.6);
+    if (mood.kind) { top = mix(top, [0, 0, 0], 0.1); bottom = mix(bottom, [0, 0, 0], 0.1); }
+    sky.style.backgroundImage = 'linear-gradient(to bottom, ' + rgb(top) + ' 0%, ' + rgb(bottom) + ' 100%)';
+    sky.style.backgroundColor = rgb(bottom);
+    orbA.style.backgroundImage = 'radial-gradient(circle, ' + rgba(ca, 0.85) + ' 0%, ' + rgba(ca, 0.35) + ' 35%, ' + rgba(ca, 0) + ' 70%)';
+    orbB.style.backgroundImage = 'radial-gradient(circle, ' + rgba(cb, 0.85) + ' 0%, ' + rgba(cb, 0.35) + ' 35%, ' + rgba(cb, 0) + ' 70%)';
+    glow.style.backgroundImage = 'radial-gradient(circle, ' + rgba(cg, 0.95) + ' 0%, ' + rgba(cg, 0.45) + ' 18%, ' + rgba(cg, 0.12) + ' 42%, ' + rgba(cg, 0) + ' 68%)';
+    setCls(body, 'day', lum(mix(top, bottom, 0.5)) > 0.56);
+    setCls(body, 'rain', mood.kind === 'rain');
+    setCls(body, 'snow', mood.kind === 'snow');
+    phaseEl.textContent = phaseName(v);
+    placeGlow(ms, k);
+    renderArcs(ms, rgb(cg));
+    renderWx(d);
   }
 
   /* ================= clock ================= */
@@ -552,7 +776,12 @@ Pour the mix over the browned butter
     glowSize = Math.round(m * 0.95);
     glow.style.width = glowSize + 'px';
     glow.style.height = glowSize + 'px';
-    placeGlow(new Date());
+    wxEl.style.fontSize = Math.max(13, Math.round(F * 0.085)) + 'px';
+    wxEl.style.marginTop = Math.round(F * 0.07) + 'px';
+    horizonY = Math.round(H * (portrait ? 0.76 : 0.84)) + 0.5;
+    ppd = horizonY * 0.4 / 90;
+    clockEl.style.top = Math.round(H * (portrait ? 0.44 : 0.45)) + 'px';
+    updateSky(new Date());
   }
 
   /* ================= sound ================= */
@@ -945,6 +1174,8 @@ Pour the mix over the browned butter
   setInterval(updateClock, 1000);
   setInterval(tick, 250);
   setTimeout(function () { body.classList.add('ready'); }, 600);
+  loadWeather();
+  setInterval(loadWeather, 15 * 60 * 1000);
 })();
 </script>
 </body>
