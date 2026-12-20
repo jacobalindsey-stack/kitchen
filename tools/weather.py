@@ -55,29 +55,46 @@ def kind_of(codes):
     return "rain"
 
 
+def sky_word(clouds, night):
+    avg = sum(clouds) / float(len(clouds))
+    if avg < 15:
+        return "clear" if night else "sunny"
+    if avg < 35:
+        return "mostly clear" if night else "mostly sunny"
+    if avg < 70:
+        return "partly cloudy"
+    return "cloudy"
+
+
 def summarize(date, from_hour, hourly, day_code, pop_max):
-    """A few words for one day: 'rain after 2pm', 'clear', '40% showers'."""
+    """A few words for one day: 'rain after 2pm', 'sunny', '40% showers'."""
     hrs = []
-    for t, p, c in zip(hourly["time"], hourly["precipitation_probability"], hourly["weather_code"]):
+    for t, p, c, cl in zip(hourly["time"], hourly["precipitation_probability"],
+                           hourly["weather_code"], hourly["cloud_cover"]):
         if t.startswith(date):
-            h = int(t[11:13])
-            if max(7, from_hour) <= h <= 22:
-                hrs.append((h, p or 0, c))
-    wet = [(h, p, c) for h, p, c in hrs if p >= 50]
+            hrs.append((int(t[11:13]), p or 0, c, cl or 0))
+    waking = [x for x in hrs if max(7, from_hour) <= x[0] <= 22]
+    wet = [x for x in waking if x[1] >= 50]
     if wet:
-        kind = kind_of([c for _, _, c in wet] + [day_code])
+        kind = kind_of([x[2] for x in wet] + [day_code])
         first, last = wet[0][0], wet[-1][0]
         if len(wet) >= 10:
             return "%s all day" % kind
         if first <= max(8, from_hour) and last < 20:
             return "%s until %s" % (kind, hour_label(last + 1))
         return "%s after %s" % (kind, hour_label(first))
-    rest_max = max([p for _, p, _ in hrs] or [pop_max or 0])
+    rest_max = max([x[1] for x in waking] or [0])
     if rest_max >= 30:
-        return "%d%% %s" % (int(round(rest_max / 10.0) * 10), kind_of([day_code]))
-    if day_code in WET:
-        return "cloudy"
-    return SKY.get(day_code, "")
+        return "%d%% %s" % (int(round(rest_max / 10.0) * 10), kind_of([x[2] for x in waking] + [day_code]))
+    fog = [x[0] for x in waking if x[2] in (45, 48)]
+    if len(fog) >= 2:
+        return "morning fog" if max(fog) < 11 else "fog"
+    # the daily code is the worst hour of the day, so judge the sky from daytime cloud cover
+    day = [x[3] for x in hrs if max(8, from_hour) <= x[0] <= 17]
+    if day:
+        return sky_word(day, False)
+    night = [x[3] for x in waking] or [0]
+    return sky_word(night, True)
 
 
 def build(data):
