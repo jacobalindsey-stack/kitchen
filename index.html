@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html manifest="kitchen.appcache">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kitchen">
+<link rel="apple-touch-icon" href="icon.png">
+<title>Kitchen</title>
+<!--
+  Kitchen clock for an old iPad (iOS 9 Safari).
+  Written in plain ES5 on purpose: no let/const, no arrow functions, no fetch.
+  Your recipes live near the bottom of this file, in the block marked RECIPES.
+-->
+<style>
+html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0b0f2c; }
+body {
+  position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+  font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: rgba(0,0,0,0); -webkit-text-size-adjust: 100%;
+  color: #f6f2ea;
+}
+button {
+  -webkit-appearance: none; appearance: none; border: 0; margin: 0; padding: 0;
+  background: none; font: inherit; color: inherit; cursor: pointer; outline: none;
+  touch-action: manipulation;
+}
+
+/* ---------- the sky ---------- */
+#sky { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.orb {
+  position: absolute; left: 0; top: 0; border-radius: 50%;
+  -webkit-transform: translate3d(0,0,0); transform: translate3d(0,0,0);
+}
+#orbA { opacity: .7; -webkit-animation: driftA 83s ease-in-out infinite alternate; animation: driftA 83s ease-in-out infinite alternate; }
+#orbB { opacity: .6; -webkit-animation: driftB 109s ease-in-out infinite alternate; animation: driftB 109s ease-in-out infinite alternate; }
+#glow { opacity: .9; }
+@-webkit-keyframes driftA {
+  0%   { -webkit-transform: translate3d(-14%, -10%, 0) scale(1); }
+  50%  { -webkit-transform: translate3d(10%, 6%, 0) scale(1.12); }
+  100% { -webkit-transform: translate3d(-2%, 16%, 0) scale(.94); }
+}
+@keyframes driftA {
+  0%   { transform: translate3d(-14%, -10%, 0) scale(1); }
+  50%  { transform: translate3d(10%, 6%, 0) scale(1.12); }
+  100% { transform: translate3d(-2%, 16%, 0) scale(.94); }
+}
+@-webkit-keyframes driftB {
+  0%   { -webkit-transform: translate3d(8%, 4%, 0) scale(1.05); }
+  50%  { -webkit-transform: translate3d(-12%, 12%, 0) scale(.92); }
+  100% { -webkit-transform: translate3d(4%, -8%, 0) scale(1.1); }
+}
+@keyframes driftB {
+  0%   { transform: translate3d(8%, 4%, 0) scale(1.05); }
+  50%  { transform: translate3d(-12%, 12%, 0) scale(.92); }
+  100% { transform: translate3d(4%, -8%, 0) scale(1.1); }
+}
+
+/* ---------- clock ---------- */
+#clock {
+  position: absolute; left: 50%; top: 50%;
+  -webkit-transform: translate(-50%, -50%); transform: translate(-50%, -50%);
+  text-align: center; white-space: nowrap;
+  text-shadow: 0 1px 18px rgba(0,0,0,.10);
+}
+body.ready #clock { -webkit-transition: color 3s; transition: color 3s; }
+#time { font-weight: 200; line-height: 1; letter-spacing: -0.03em; -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; }
+#ampm { display: inline-block; vertical-align: top; font-size: .17em; font-weight: 500; letter-spacing: .1em; margin: .55em 0 0 .25em; opacity: .8; }
+#date { font-weight: 400; opacity: .88; }
+#phase { text-transform: uppercase; letter-spacing: .38em; font-weight: 600; opacity: .62; }
+body.day #clock { color: #1d2540; text-shadow: 0 1px 18px rgba(255,255,255,.25); }
+
+/* ---------- side buttons ---------- */
+.side {
+  position: absolute; width: 124px; height: 124px; border-radius: 62px; text-align: center;
+  background: rgba(255,255,255,.12); border: 1.5px solid rgba(255,255,255,.32);
+  -webkit-box-sizing: border-box; box-sizing: border-box;
+  -webkit-transition: -webkit-transform .15s; transition: transform .15s;
+}
+body.ready .side {
+  -webkit-transition: background-color 3s, border-color 3s, color 3s, -webkit-transform .15s;
+  transition: background-color 3s, border-color 3s, color 3s, transform .15s;
+}
+.side:active { -webkit-transform: scale(.93); transform: scale(.93); }
+body.day .side { background: rgba(255,255,255,.38); border-color: rgba(29,37,64,.22); color: #1d2540; }
+.side .icon { display: block; width: 40px; height: 40px; margin: 22px auto 5px; }
+.side .lbl { display: block; font-size: 15px; font-weight: 600; letter-spacing: .04em; -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; }
+.side .ring {
+  position: absolute; left: -7px; top: -7px; width: 136px; height: 136px; display: none;
+  -webkit-transform: rotate(-90deg); transform: rotate(-90deg); pointer-events: none;
+}
+#timerBtn.on .ring { display: block; }
+#timerBtn.on .lbl { font-size: 19px; }
+#timerBtn.paused .lbl { opacity: .55; }
+.landscape #timerBtn   { left: 44px;  top: 50%; margin-top: -62px; }
+.landscape #recipesBtn { right: 44px; top: 50%; margin-top: -62px; }
+.portrait #timerBtn    { left: 56px;  bottom: 56px; }
+.portrait #recipesBtn  { right: 56px; bottom: 56px; }
+
+/* ---------- panels ---------- */
+.panel {
+  position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; opacity: 0; z-index: 10;
+  background: #090b18; color: #f5f2ec;
+  -webkit-transition: opacity .25s ease; transition: opacity .25s ease;
+}
+.panel.show { opacity: 1; }
+.close, .back, .mini {
+  position: absolute; top: 26px; height: 56px; padding: 0 24px; border-radius: 28px;
+  background: rgba(255,255,255,.12); font-size: 18px; font-weight: 600;
+}
+.close { right: 22px; }
+.back  { left: 22px; }
+.close:active, .back:active, .mini:active, .pill:active, .card:active { opacity: .6; }
+
+/* timer panel */
+#tWrap { position: absolute; left: 0; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); text-align: center; }
+#tLabel { font-size: 20px; height: 26px; opacity: .7; letter-spacing: .06em; }
+#tDisplay { font-size: 150px; font-weight: 200; line-height: 1.05; letter-spacing: -.02em; -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; }
+#tDisplay.dim { opacity: .4; }
+.row { margin-top: 18px; }
+.pill {
+  display: inline-block; min-width: 96px; height: 68px; line-height: 68px; padding: 0 22px; margin: 6px;
+  border-radius: 34px; background: rgba(255,255,255,.12); font-size: 22px; font-weight: 500;
+  -webkit-box-sizing: border-box; box-sizing: border-box;
+}
+.pill.primary { background: #ffb35c; color: #2a1606; min-width: 170px; font-weight: 700; }
+.pill.disabled { opacity: .3; }
+.preset { min-width: 80px; padding: 0 14px; font-size: 25px; }
+.preset small { font-size: 14px; opacity: .6; margin-left: 3px; }
+.hint { margin-top: 20px; font-size: 15px; opacity: .45; }
+
+/* recipes panel */
+#rList, #rDetail { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+#rDetail { display: none; }
+.ptitle { position: absolute; left: 36px; top: 34px; font-size: 30px; font-weight: 700; letter-spacing: -.01em; }
+#cards {
+  position: absolute; left: 0; right: 0; top: 50%; padding: 0 16px; text-align: center;
+  -webkit-transform: translateY(-50%); transform: translateY(-50%);
+}
+.card {
+  display: inline-block; vertical-align: top; position: relative; width: 172px; height: 226px; margin: 10px;
+  border-radius: 24px; padding: 20px 18px; text-align: left; color: #fff; overflow: hidden;
+  -webkit-box-sizing: border-box; box-sizing: border-box; box-shadow: 0 10px 30px rgba(0,0,0,.25);
+}
+.card .num  { position: absolute; left: 18px; top: 18px; font-size: 15px; font-weight: 700; opacity: .6; }
+.card .name { position: absolute; left: 18px; right: 14px; top: 44px; font-size: 23px; font-weight: 700; line-height: 1.12; }
+.card .name.long { font-size: 20px; }
+.card .meta { position: absolute; left: 18px; right: 16px; bottom: 16px; font-size: 13px; line-height: 1.3; opacity: .85; }
+#rTitle, #rMeta { position: absolute; left: 190px; right: 190px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#rTitle { top: 24px; font-size: 28px; font-weight: 700; }
+#rMeta  { top: 62px; font-size: 16px; opacity: .6; }
+.mini { right: 22px; display: none; color: #ffd09a; -webkit-font-feature-settings: "tnum"; font-feature-settings: "tnum"; }
+.mini.on { display: block; }
+#rBody { position: absolute; left: 0; right: 0; top: 104px; bottom: 0; overflow-y: scroll; -webkit-overflow-scrolling: touch; }
+#rCols { padding: 6px 36px 70px; }
+#rCols:after { content: ""; display: table; clear: both; }
+.landscape .col-ing   { float: left;  width: 36%; }
+.landscape .col-steps { float: right; width: 59%; }
+.colhead { font-size: 14px; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; opacity: .5; margin: 16px 0 8px; }
+ul.ing, ol.steps { list-style: none; margin: 0; padding: 0; }
+ul.ing li { position: relative; font-size: 21px; line-height: 1.35; padding: 11px 0 11px 40px; border-bottom: 1px solid rgba(255,255,255,.08); }
+ul.ing li:before {
+  content: ""; position: absolute; left: 2px; top: 15px; width: 22px; height: 22px; border-radius: 11px;
+  border: 2px solid rgba(255,255,255,.4); -webkit-box-sizing: border-box; box-sizing: border-box;
+}
+ul.ing li.got { opacity: .38; text-decoration: line-through; }
+ul.ing li.got:before { background: #ffb35c; border-color: #ffb35c; }
+ol.steps li { position: relative; font-size: 22px; line-height: 1.45; padding: 14px 18px 14px 64px; margin-bottom: 6px; border-radius: 18px; }
+ol.steps li .n {
+  position: absolute; left: 14px; top: 15px; width: 34px; height: 34px; line-height: 34px; border-radius: 17px;
+  text-align: center; font-size: 16px; font-weight: 700; background: rgba(255,255,255,.12);
+}
+ol.steps li.current { background: rgba(255,179,92,.16); }
+ol.steps li.current .n { background: #ffb35c; color: #2a1606; }
+ol.steps li.done { opacity: .4; }
+.landscape #rCols.ingwide .col-ing   { width: 55%; }
+.landscape #rCols.ingwide .col-steps { width: 40%; }
+.landscape .col-steps.full { float: none; width: auto; }
+.big { font-size: 34px; font-weight: 300; line-height: 1.35; margin-top: 4px; }
+.big .chip { line-height: 46px; border-radius: 23px; padding: 0 16px; }
+.chip { display: inline-block; padding: 0 12px; border-radius: 16px; line-height: 32px; background: rgba(255,179,92,.22); color: #ffd09a; font-weight: 600; white-space: nowrap; }
+.notes { font-size: 19px; line-height: 1.45; opacity: .8; }
+.notes p { margin: 0 0 10px; }
+
+/* alarm */
+#alarm { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: none; z-index: 50; background: #ff7a3d; color: #2a1006; text-align: center; }
+#alarm .pulse { position: absolute; left: 0; top: 0; width: 100%; height: 100%; background: #ffd05c; -webkit-animation: pulse 1.1s ease-in-out infinite alternate; animation: pulse 1.1s ease-in-out infinite alternate; }
+@-webkit-keyframes pulse { from { opacity: 0; } to { opacity: 1; } }
+@keyframes pulse { from { opacity: 0; } to { opacity: 1; } }
+#alarmInner { position: absolute; left: 0; right: 0; top: 50%; -webkit-transform: translateY(-50%); transform: translateY(-50%); }
+#alarm h1 { margin: 0; font-size: 120px; font-weight: 800; letter-spacing: -.03em; }
+#alarmLabel { font-size: 28px; font-weight: 600; margin-top: 6px; min-height: 34px; }
+#alarm p { margin: 30px 0 0; font-size: 20px; opacity: .7; }
+
+/* toast */
+#toast {
+  position: absolute; left: 50%; bottom: 44px; z-index: 60; padding: 14px 26px; border-radius: 28px;
+  background: rgba(0,0,0,.78); color: #fff; font-size: 18px; font-weight: 600; white-space: nowrap;
+  opacity: 0; pointer-events: none;
+  -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  -webkit-transition: opacity .3s; transition: opacity .3s;
+}
+#toast.show { opacity: 1; }
+</style>
+</head>
+<body class="landscape">
+
+<div id="sky"></div>
+<div id="orbA" class="orb"></div>
+<div id="orbB" class="orb"></div>
+<div id="glow" class="orb"></div>
+
+<div id="clock">
+  <div id="time"><span id="timeTxt">12:00</span><span id="ampm">PM</span></div>
+  <div id="date"></div>
+  <div id="phase"></div>
+</div>
+
+<button id="timerBtn" class="side">
+  <svg class="ring" viewBox="0 0 136 136">
+    <circle cx="68" cy="68" r="64" fill="none" stroke="currentColor" stroke-opacity=".2" stroke-width="4"/>
+    <circle id="ringArc" cx="68" cy="68" r="64" fill="none" stroke="#ffb35c" stroke-width="5" stroke-linecap="round" stroke-dasharray="402.1" stroke-dashoffset="0"/>
+  </svg>
+  <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="20" cy="23" r="13"/><path d="M20 23V15"/><path d="M16 4h8"/><path d="M20 4v6"/><path d="M31 11l2.5-2.5"/>
+  </svg>
+  <span class="lbl" id="timerLbl">Timer</span>
+</button>
+
+<button id="recipesBtn" class="side">
+  <svg class="icon" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 21h30c0 7.2-6.7 12-15 12S5 28.2 5 21z"/><path d="M14 16c-1.6-2 1.6-3.6 0-6.5"/><path d="M20 16c-1.6-2 1.6-3.6 0-6.5"/><path d="M26 16c-1.6-2 1.6-3.6 0-6.5"/>
+  </svg>
+  <span class="lbl">Recipes</span>
+</button>
+
+<!-- timer -->
+<div id="timerPanel" class="panel">
+  <button class="close" data-close="timerPanel">Done</button>
+  <div id="tWrap">
+    <div id="tLabel"></div>
+    <div id="tDisplay" class="dim">0:00</div>
+    <div class="row">
+      <button class="pill" data-adj="-1">&minus;1 min</button>
+      <button class="pill primary disabled" id="tGo">Start</button>
+      <button class="pill" data-adj="1">+1 min</button>
+      <button class="pill" id="tReset">Reset</button>
+    </div>
+    <div class="row" id="presets">
+      <button class="pill preset" data-min="1">1<small>m</small></button>
+      <button class="pill preset" data-min="3">3<small>m</small></button>
+      <button class="pill preset" data-min="5">5<small>m</small></button>
+      <button class="pill preset" data-min="8">8<small>m</small></button>
+      <button class="pill preset" data-min="10">10<small>m</small></button>
+      <button class="pill preset" data-min="15">15<small>m</small></button>
+      <button class="pill preset" data-min="20">20<small>m</small></button>
+      <button class="pill preset" data-min="30">30<small>m</small></button>
+      <button class="pill preset" data-min="45">45<small>m</small></button>
+      <button class="pill preset" data-min="60">60<small>m</small></button>
+    </div>
+    <div class="hint">Tap a preset to start. No sound? Check the side switch and volume.</div>
+  </div>
+</div>
+
+<!-- recipes -->
+<div id="recipesPanel" class="panel">
+  <div id="rList">
+    <div class="ptitle">Recipes</div>
+    <button class="close" data-close="recipesPanel">Done</button>
+    <div id="cards"></div>
+  </div>
+  <div id="rDetail">
+    <button class="back" id="rBack">&#8249; Recipes</button>
+    <div id="rTitle"></div>
+    <div id="rMeta"></div>
+    <button class="mini" id="rTimer"></button>
+    <div id="rBody" class="scroll"><div id="rCols"></div></div>
+  </div>
+</div>
+
+<div id="alarm">
+  <div class="pulse"></div>
+  <div id="alarmInner">
+    <h1>Time&rsquo;s up</h1>
+    <div id="alarmLabel"></div>
+    <p>Tap anywhere to stop</p>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<!--
+  ================= RECIPES =================
+  "# " starts a recipe (its name). "## " starts a section, named whatever you like.
+  Sections called Cook / Bake / Steps / Method show on the right; Notes go under them.
+  Every other section is a tick-off list on the left.
+  Any time like "12-15 minutes" or "1 hour" becomes a button that starts the timer.
+  Recipes 4 and 5 below are stand-ins until the real ones arrive.
+-->
+<script type="text/plain" id="recipeText">
+# Biscuits 2026
+
+## Standard recipe for 2 people:
+2 cups (280 grams) all-purpose flour
+1 tablespoon sugar
+1 tablespoon baking powder
+1 teaspoon (5 grams) table salt
+3/4 teaspoon baking soda
+8 tablespoons (125 grams) chilled unsalted butter, cut into small chunks
+3/4 cup (175 ml) buttermilk
+
+## Cook
+425 for 12-15 minutes
+
+# Pancakes
+
+## Standard recipe:
+1 egg
+1 cup flour
+1 cup milk
+1 teaspoon salt
+1 teaspoon baking powder
+1 tablespoon sugar
+
+## Cook
+Skillet with butter
+
+# Cinnamon Sugar Scones
+
+## Standard recipe for 6 scones:
+1 3/4 cups (230 grams) all-purpose flour
+3 tablespoons sugar
+1 tablespoon baking powder
+1/2 teaspoon salt
+8 tablespoons (115 grams) chilled unsalted butter, diced
+1/4 cup (60 ml) cold half-and-half
+1 egg
+
+## Cinnamon sugar
+2 tablespoons sugar
+2 teaspoons cinnamon
+1 tablespoon sugar, for the top
+
+## Cook
+Roll out, cinnamon sugar on half, fold. Twice
+Pat round, cut 6 wedges, sugar on top
+375 for 15-17 minutes
+
+## Notes
+Adapted from Smitten Kitchen
+
+# Weeknight Chili
+
+## Standard recipe for 6 people:
+1 tablespoon olive oil
+1 onion, diced
+3 cloves garlic, minced
+1 pound (450 grams) ground beef
+2 tablespoons chili powder
+1 teaspoon cumin
+1 can (28 oz) crushed tomatoes
+2 cans kidney beans, drained
+
+## Cook
+Soften the onion in the oil, 6 minutes
+Add garlic and beef and brown, 8 minutes
+Add spices, tomatoes and beans, then simmer 45 minutes
+
+# Roast Chicken
+
+## Standard recipe for 4 people:
+1 whole chicken, about 4 pounds (1.8 kg)
+1 lemon, halved
+1 head garlic, halved
+4 sprigs thyme
+2 tablespoons olive oil
+Salt and pepper
+
+## Cook
+425 for 70 minutes, until the thigh reads 165
+Rest 15 minutes before carving
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= helpers ================= */
+  function $(id) { return document.getElementById(id); }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+  function hexToRgb(h) {
+    h = h.replace('#', '');
+    return [parseInt(h.substr(0, 2), 16), parseInt(h.substr(2, 2), 16), parseInt(h.substr(4, 2), 16)];
+  }
+  function mix(a, b, t) {
+    return [Math.round(a[0] + (b[0] - a[0]) * t), Math.round(a[1] + (b[1] - a[1]) * t), Math.round(a[2] + (b[2] - a[2]) * t)];
+  }
+  function rgb(c) { return 'rgb(' + c[0] + ',' + c[1] + ',' + c[2] + ')'; }
+  function rgba(c, a) { return 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a + ')'; }
+  function lum(c) { return (0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]) / 255; }
+  function setTransform(el, v) { el.style.webkitTransform = v; el.style.transform = v; }
+  function hasCls(el, c) {
+    var s = (el && el.getAttribute && el.getAttribute('class')) || '';
+    return (' ' + s + ' ').indexOf(' ' + c + ' ') > -1;
+  }
+  function setCls(el, c, on) { if (on) { el.classList.add(c); } else { el.classList.remove(c); } }
+  function up(el, test) {
+    while (el && el !== document) {
+      if (test(el)) { return el; }
+      el = el.parentNode;
+    }
+    return null;
+  }
+  function withCls(c) { return function (el) { return hasCls(el, c); }; }
+  function withAttr(a) { return function (el) { return el.getAttribute && el.getAttribute(a) !== null; }; }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function now() { return new Date().getTime(); }
+  function store(k, v) { try { window.localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
+  function fetchStore(k) { try { return JSON.parse(window.localStorage.getItem(k)); } catch (e) { return null; } }
+
+  /* ================= elements ================= */
+  var body = document.body;
+  var sky = $('sky'), orbA = $('orbA'), orbB = $('orbB'), glow = $('glow');
+  var timeTxt = $('timeTxt'), ampmEl = $('ampm'), timeEl = $('time'), dateEl = $('date'), phaseEl = $('phase');
+  var timerBtn = $('timerBtn'), timerLbl = $('timerLbl'), ringArc = $('ringArc');
+  var timerPanel = $('timerPanel'), recipesPanel = $('recipesPanel');
+  var tDisplay = $('tDisplay'), tLabel = $('tLabel'), tGo = $('tGo');
+  var rList = $('rList'), rDetail = $('rDetail'), rTitle = $('rTitle'), rMeta = $('rMeta');
+  var rBody = $('rBody'), rCols = $('rCols'), rTimer = $('rTimer'), cards = $('cards');
+  var alarm = $('alarm'), alarmLabel = $('alarmLabel'), toastEl = $('toast');
+
+  var W = 1024, H = 768, glowSize = 600;
+
+  /* ================= sky colours through the day ================= */
+  // hour, top of sky, bottom of sky, sun/moon glow, drifting orb A, drifting orb B
+  var SKY_SRC = [
+    [0,    '#070b1f', '#171236', '#b8c4ff', '#2a1f5c', '#10305a'],
+    [4.5,  '#0d1333', '#2d1f4f', '#b8c4ff', '#4a2f6e', '#173a66'],
+    [6,    '#2b2c66', '#d9776f', '#ffb38a', '#e8866f', '#6c4a9c'],
+    [7.5,  '#5f86c9', '#f4c08a', '#ffe0a8', '#ffc995', '#f08f7a'],
+    [10,   '#6eaee6', '#dcedf6', '#fff6cf', '#fff0b8', '#9fd3ee'],
+    [13,   '#4fa3e3', '#f5e7ae', '#fff2a0', '#ffe27a', '#86cdef'],
+    [16,   '#5f97d1', '#f3c88d', '#ffd590', '#ffc46b', '#97bfe6'],
+    [18,   '#47508f', '#ef8a5a', '#ffb070', '#ff965c', '#d45c7f'],
+    [19.5, '#25275f', '#a94a76', '#ff9a8a', '#d9648a', '#55409a'],
+    [21,   '#13173f', '#3f2457', '#c8bcff', '#6e3474', '#24367a'],
+    [22.5, '#0b0f2c', '#22183f', '#b8c4ff', '#3d2766', '#13305e'],
+    [24,   '#070b1f', '#171236', '#b8c4ff', '#2a1f5c', '#10305a']
+  ];
+  var SKY = [];
+  (function () {
+    for (var i = 0; i < SKY_SRC.length; i++) {
+      var r = SKY_SRC[i];
+      SKY.push([r[0], hexToRgb(r[1]), hexToRgb(r[2]), hexToRgb(r[3]), hexToRgb(r[4]), hexToRgb(r[5])]);
+    }
+  })();
+
+  function skyAt(hour) {
+    for (var i = 0; i < SKY.length - 1; i++) {
+      var a = SKY[i], b = SKY[i + 1];
+      if (hour >= a[0] && hour < b[0]) {
+        var t = (hour - a[0]) / (b[0] - a[0]);
+        t = t * t * (3 - 2 * t);
+        return { top: mix(a[1], b[1], t), bottom: mix(a[2], b[2], t), glow: mix(a[3], b[3], t), a: mix(a[4], b[4], t), b: mix(a[5], b[5], t) };
+      }
+    }
+    var z = SKY[0];
+    return { top: z[1], bottom: z[2], glow: z[3], a: z[4], b: z[5] };
+  }
+
+  function phaseName(h) {
+    if (h < 4.5) { return 'small hours'; }
+    if (h < 6) { return 'before dawn'; }
+    if (h < 7.5) { return 'sunrise'; }
+    if (h < 11.5) { return 'morning'; }
+    if (h < 13.5) { return 'midday'; }
+    if (h < 17) { return 'afternoon'; }
+    if (h < 19) { return 'golden hour'; }
+    if (h < 20.5) { return 'dusk'; }
+    if (h < 23) { return 'evening'; }
+    return 'night';
+  }
+
+  function placeGlow(d) {
+    var h = d.getHours() + d.getMinutes() / 60;
+    var isDay = h >= 6 && h < 18;
+    var t = isDay ? (h - 6) / 12 : ((h + 6) % 24) / 12;
+    var x = W * (0.12 + 0.76 * t);
+    var y = H * (0.8 - 0.55 * Math.sin(Math.PI * t));
+    setTransform(glow, 'translate3d(' + Math.round(x - glowSize / 2) + 'px,' + Math.round(y - glowSize / 2) + 'px,0)');
+    glow.style.opacity = isDay ? '0.9' : '0.55';
+  }
+
+  function updateSky(d) {
+    var hour = d.getHours() + d.getMinutes() / 60;
+    var s = skyAt(hour);
+    sky.style.backgroundImage = 'linear-gradient(to bottom, ' + rgb(s.top) + ' 0%, ' + rgb(s.bottom) + ' 100%)';
+    sky.style.backgroundColor = rgb(s.bottom);
+    orbA.style.backgroundImage = 'radial-gradient(circle, ' + rgba(s.a, 0.85) + ' 0%, ' + rgba(s.a, 0.35) + ' 35%, ' + rgba(s.a, 0) + ' 70%)';
+    orbB.style.backgroundImage = 'radial-gradient(circle, ' + rgba(s.b, 0.85) + ' 0%, ' + rgba(s.b, 0.35) + ' 35%, ' + rgba(s.b, 0) + ' 70%)';
+    glow.style.backgroundImage = 'radial-gradient(circle, ' + rgba(s.glow, 0.95) + ' 0%, ' + rgba(s.glow, 0.45) + ' 18%, ' + rgba(s.glow, 0.12) + ' 42%, ' + rgba(s.glow, 0) + ' 68%)';
+    setCls(body, 'day', lum(mix(s.top, s.bottom, 0.5)) > 0.56);
+    phaseEl.textContent = phaseName(hour);
+    placeGlow(d);
+  }
+
+  /* ================= clock ================= */
+  var DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  var lastMinute = '';
+
+  function updateClock(force) {
+    var d = new Date();
+    var h = d.getHours(), m = d.getMinutes();
+    var key = h + ':' + m;
+    if (key === lastMinute && !force) { return; }
+    lastMinute = key;
+    var h12 = h % 12;
+    if (h12 === 0) { h12 = 12; }
+    timeTxt.textContent = h12 + ':' + pad2(m);
+    ampmEl.textContent = h < 12 ? 'AM' : 'PM';
+    dateEl.textContent = DAYS[d.getDay()] + ', ' + MONTHS[d.getMonth()] + ' ' + d.getDate();
+    updateSky(d);
+    maybeReload();
+  }
+
+  function sizeOrb(el, size, left, top) {
+    el.style.width = Math.round(size) + 'px';
+    el.style.height = Math.round(size) + 'px';
+    el.style.left = Math.round(left) + 'px';
+    el.style.top = Math.round(top) + 'px';
+  }
+
+  function layout() {
+    W = window.innerWidth || document.documentElement.clientWidth;
+    H = window.innerHeight || document.documentElement.clientHeight;
+    var portrait = H > W;
+    setCls(body, 'portrait', portrait);
+    setCls(body, 'landscape', !portrait);
+    var m = Math.min(W, H), M = Math.max(W, H);
+    var F = Math.round(m * 0.25);
+    timeEl.style.fontSize = F + 'px';
+    dateEl.style.fontSize = Math.round(F * 0.12) + 'px';
+    dateEl.style.marginTop = Math.round(F * 0.05) + 'px';
+    phaseEl.style.fontSize = Math.max(12, Math.round(F * 0.068)) + 'px';
+    phaseEl.style.marginTop = Math.round(F * 0.1) + 'px';
+    sizeOrb(orbA, M * 0.95, -M * 0.3, H * 0.3);
+    sizeOrb(orbB, M * 0.8, W * 0.5, -M * 0.25);
+    glowSize = Math.round(m * 0.95);
+    glow.style.width = glowSize + 'px';
+    glow.style.height = glowSize + 'px';
+    placeGlow(new Date());
+  }
+
+  /* ================= sound ================= */
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var actx = null;
+
+  function unlockAudio() {
+    if (!AC) { return; }
+    try {
+      if (!actx) { actx = new AC(); }
+      var buf = actx.createBuffer(1, 1, 22050);
+      var src = actx.createBufferSource();
+      src.buffer = buf;
+      src.connect(actx.destination);
+      if (src.start) { src.start(0); } else { src.noteOn(0); }
+      if (actx.resume && actx.state === 'suspended') { actx.resume(); }
+    } catch (e) { /* no audio */ }
+  }
+
+  function tone(freq, t, dur) {
+    var o = actx.createOscillator();
+    var g = actx.createGain ? actx.createGain() : actx.createGainNode();
+    o.type = 'triangle';
+    o.frequency.value = freq;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.7, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g);
+    g.connect(actx.destination);
+    if (o.start) { o.start(t); o.stop(t + dur + 0.05); } else { o.noteOn(t); o.noteOff(t + dur + 0.05); }
+  }
+
+  function chime() {
+    if (!actx) { return; }
+    try {
+      var t = actx.currentTime + 0.05;
+      tone(1046.5, t, 0.5);
+      tone(1318.5, t + 0.18, 0.5);
+      tone(1568, t + 0.36, 0.9);
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ================= timer ================= */
+  var RING_C = 402.1;
+  var T = { mode: 'idle', endAt: 0, remain: 0, total: 0, label: '' };
+  var ringIv = null, ringStop = null;
+  var last = { disp: '', lbl: '', go: '', mini: '' };
+
+  function remaining() { return T.mode === 'running' ? Math.max(0, T.endAt - now()) : T.remain; }
+  function fmt(ms) {
+    var s = Math.ceil(ms / 1000);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = s % 60;
+    return h ? h + ':' + pad2(m) + ':' + pad2(ss) : m + ':' + pad2(ss);
+  }
+  function saveTimer() { store('kitchenTimer', T); }
+
+  function startTimer(ms, label) {
+    T = { mode: 'running', endAt: now() + ms, remain: ms, total: ms, label: label || '' };
+    saveTimer();
+    renderTimer();
+  }
+  function toggleTimer() {
+    if (T.mode === 'running') {
+      T.remain = remaining();
+      T.mode = 'paused';
+    } else if (T.remain > 0) {
+      T.endAt = now() + T.remain;
+      if (T.total < T.remain) { T.total = T.remain; }
+      T.mode = 'running';
+    }
+    saveTimer();
+    renderTimer();
+  }
+  function adjustTimer(min) {
+    var d = min * 60000;
+    if (T.mode === 'running') {
+      var r = remaining() + d;
+      if (r <= 0) { resetTimer(); return; }
+      T.endAt = now() + r;
+      T.total = Math.max(T.total + d, r);
+    } else {
+      T.remain = Math.max(0, T.remain + d);
+      T.total = T.mode === 'paused' ? Math.max(T.total, T.remain) : T.remain;
+    }
+    saveTimer();
+    renderTimer();
+  }
+  function resetTimer() {
+    T = { mode: 'idle', endAt: 0, remain: 0, total: 0, label: '' };
+    saveTimer();
+    renderTimer();
+  }
+
+  function renderTimer() {
+    var r = remaining();
+    var disp = fmt(r);
+    var active = T.mode === 'running' || T.mode === 'paused';
+    if (disp !== last.disp) { tDisplay.textContent = disp; last.disp = disp; }
+    setCls(tDisplay, 'dim', T.mode === 'idle' && r === 0);
+    if (T.label !== last.lbl) { tLabel.textContent = T.label; last.lbl = T.label; }
+
+    var go = T.mode === 'running' ? 'Pause' : (T.mode === 'paused' ? 'Resume' : 'Start');
+    if (go !== last.go) { tGo.textContent = go; last.go = go; }
+    setCls(tGo, 'disabled', T.mode !== 'running' && r === 0);
+
+    setCls(timerBtn, 'on', active);
+    setCls(timerBtn, 'paused', T.mode === 'paused');
+    timerLbl.textContent = active ? disp : 'Timer';
+    if (active) {
+      var frac = T.total > 0 ? r / T.total : 0;
+      ringArc.setAttribute('stroke-dashoffset', (RING_C * (1 - frac)).toFixed(1));
+    }
+
+    var mini = active ? 'Timer ' + disp : '';
+    if (mini !== last.mini) { rTimer.textContent = mini; last.mini = mini; }
+    setCls(rTimer, 'on', active);
+  }
+
+  function ring() {
+    T.mode = 'ringing';
+    T.remain = 0;
+    saveTimer();
+    alarmLabel.textContent = T.label;
+    alarm.style.display = 'block';
+    chime();
+    ringIv = setInterval(chime, 2200);
+    ringStop = setTimeout(stopRing, 10 * 60 * 1000);
+  }
+  function stopRing() {
+    clearInterval(ringIv);
+    clearTimeout(ringStop);
+    alarm.style.display = 'none';
+    resetTimer();
+  }
+
+  function tick() {
+    if (T.mode === 'running' && T.endAt - now() <= 0) { ring(); }
+    if (T.mode !== 'ringing') { renderTimer(); }
+  }
+
+  function restoreTimer() {
+    var s = fetchStore('kitchenTimer');
+    if (!s || !s.mode) { return; }
+    if (s.mode === 'ringing') { return; }
+    if (s.mode === 'running' && now() - s.endAt > 30 * 60 * 1000) { return; }
+    T = s;
+  }
+
+  /* ================= recipes ================= */
+  var CARD_COLORS = [
+    ['#ff9a5a', '#e0533d'], ['#e8b04a', '#c9762b'], ['#6fbf8e', '#2e8b6a'],
+    ['#e0698a', '#a33e6e'], ['#7b8cff', '#4a50c9'], ['#5cc6d0', '#2d7f9e']
+  ];
+  var recipes = [];
+  var currentRecipe = -1;
+
+  function sectionKind(title) {
+    var s = title.toLowerCase();
+    if (/^(notes?|tips?)\b/.test(s)) { return 'notes'; }
+    if (/\b(cook|bake|baking|method|steps?|directions?|instructions?)\b/.test(s)) { return 'steps'; }
+    return 'list';
+  }
+
+  function parseRecipes(txt) {
+    var lines = txt.replace(/\r/g, '').split('\n');
+    var out = [], cur = null, sec = null;
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].replace(/^\s+|\s+$/g, '');
+      if (!line) { continue; }
+      if (/^#(?!#)/.test(line)) {
+        cur = { name: line.replace(/^#\s*/, ''), meta: '', sections: [] };
+        out.push(cur);
+        sec = null;
+        continue;
+      }
+      if (!cur) { continue; }
+      if (/^##/.test(line)) {
+        var title = line.replace(/^#+\s*/, '').replace(/:\s*$/, '');
+        sec = { title: title, kind: sectionKind(title), lines: [] };
+        cur.sections.push(sec);
+        continue;
+      }
+      line = line.replace(/^([-*\u2022]|\d+[.)])\s+/, '');
+      if (!sec) { cur.meta = cur.meta ? cur.meta + ' \u00b7 ' + line : line; }
+      else { sec.lines.push(line); }
+    }
+    // card subtitle: explicit lines under the name, else the list heading plus a one-line cook note
+    for (var r = 0; r < out.length; r++) {
+      var rec = out[r];
+      if (rec.meta) { continue; }
+      var bits = [];
+      for (var k = 0; k < rec.sections.length; k++) {
+        var s = rec.sections[k];
+        if (s.kind === 'list' && !bits.length && !/^ingredients?$/i.test(s.title)) { bits.push(s.title); }
+        if (s.kind === 'steps') {
+          for (var j = 0; j < s.lines.length; j++) {
+            var ln = s.lines[j];
+            if (ln.length <= 40 && (s.lines.length === 1 || /^\d{3}\b/.test(ln))) { bits.push(ln); break; }
+          }
+          if (bits.length > 1) { break; }
+        }
+      }
+      rec.meta = bits.join(' \u00b7 ');
+    }
+    return out;
+  }
+
+  // "20 minutes", "1 hour", "9-11 minutes", "30 sec" -> tappable timer chip (uses the shorter time in a range)
+  var TIME_RE = /(\d+(?:\.\d+)?)(?:\s*(?:-|\u2013|to)\s*\d+(?:\.\d+)?)?\s*(hours?|hrs?|minutes?|mins?|seconds?|secs?)\b/gi;
+  function chipify(escaped) {
+    return escaped.replace(TIME_RE, function (match, num, unit) {
+      var n = parseFloat(num), u = unit.toLowerCase().charAt(0);
+      var sec = u === 'h' ? n * 3600 : (u === 'm' ? n * 60 : n);
+      return '<span class="chip" data-sec="' + Math.round(sec) + '">' + match + '</span>';
+    });
+  }
+
+  function renderCards() {
+    var html = '';
+    for (var i = 0; i < recipes.length; i++) {
+      var c = CARD_COLORS[i % CARD_COLORS.length];
+      html += '<button class="card" data-i="' + i + '" style="background-color:' + c[1] +
+        ';background-image:linear-gradient(160deg,' + c[0] + ' 0%,' + c[1] + ' 100%)">' +
+        '<span class="num">' + (i + 1) + '</span>' +
+        '<span class="name' + (recipes[i].name.length > 18 ? ' long' : '') + '">' + esc(recipes[i].name) + '</span>' +
+        '<span class="meta">' + esc(recipes[i].meta) + '</span></button>';
+    }
+    cards.innerHTML = html;
+  }
+
+  function openRecipe(i) {
+    var r = recipes[i];
+    if (!r) { return; }
+    currentRecipe = i;
+    rTitle.textContent = r.name;
+    rMeta.textContent = r.meta;
+    var left = '', right = '', leftChars = 0, rightChars = 0, i2, k, s;
+    for (i2 = 0; i2 < r.sections.length; i2++) {
+      s = r.sections[i2];
+      var head = '<div class="colhead">' + esc(s.title) + '</div>';
+      if (s.kind === 'list') {
+        left += head + '<ul class="ing">';
+        for (k = 0; k < s.lines.length; k++) { left += '<li>' + esc(s.lines[k]) + '</li>'; leftChars += s.lines[k].length; }
+        left += '</ul>';
+      } else if (s.kind === 'notes') {
+        right += head + '<div class="notes">';
+        for (k = 0; k < s.lines.length; k++) { right += '<p>' + chipify(esc(s.lines[k])) + '</p>'; rightChars += s.lines[k].length; }
+        right += '</div>';
+      } else if (s.lines.length === 1) {
+        right += head + '<div class="big">' + chipify(esc(s.lines[0])) + '</div>';
+        rightChars += s.lines[0].length;
+      } else {
+        right += head + '<ol class="steps">';
+        for (k = 0; k < s.lines.length; k++) {
+          right += '<li data-s="' + k + '"><span class="n">' + (k + 1) + '</span>' + chipify(esc(s.lines[k])) + '</li>';
+          rightChars += s.lines[k].length;
+        }
+        right += '</ol>';
+      }
+    }
+    var html = '';
+    if (left) { html += '<div class="col-ing">' + left + '</div>'; }
+    if (right) { html += '<div class="col-steps' + (left ? '' : ' full') + '">' + right + '</div>'; }
+    rCols.innerHTML = html;
+    setCls(rCols, 'ingwide', leftChars > rightChars * 1.5);
+    rList.style.display = 'none';
+    rDetail.style.display = 'block';
+    rBody.scrollTop = 0;
+  }
+
+  function closeRecipe() {
+    rDetail.style.display = 'none';
+    rList.style.display = 'block';
+    currentRecipe = -1;
+  }
+
+  function setCurrentStep(li) {
+    var items = li.parentNode.querySelectorAll('li');
+    var idx = parseInt(li.getAttribute('data-s'), 10);
+    var wasCurrent = hasCls(li, 'current');
+    for (var i = 0; i < items.length; i++) {
+      setCls(items[i], 'current', !wasCurrent && i === idx);
+      setCls(items[i], 'done', !wasCurrent && i < idx);
+    }
+  }
+
+  /* ================= panels & toast ================= */
+  function showPanel(p) {
+    p.style.display = 'block';
+    void p.offsetWidth;
+    p.classList.add('show');
+  }
+  function hidePanel(p) {
+    p.classList.remove('show');
+    setTimeout(function () { if (!p.classList.contains('show')) { p.style.display = 'none'; } }, 280);
+  }
+  function anyPanelOpen() { return timerPanel.classList.contains('show') || recipesPanel.classList.contains('show'); }
+
+  var toastT = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+  }
+
+  /* ================= offline cache updates ================= */
+  var appCache = window.applicationCache;
+  var pendingReload = false;
+  function maybeReload() {
+    if (pendingReload && T.mode === 'idle' && !anyPanelOpen()) {
+      try { appCache.swapCache(); } catch (e) { /* ignore */ }
+      window.location.reload();
+    }
+  }
+  if (appCache) {
+    appCache.addEventListener('updateready', function () { pendingReload = true; }, false);
+    setInterval(function () { try { appCache.update(); } catch (e) { /* not cached */ } }, 30 * 60 * 1000);
+  }
+
+  /* ================= events ================= */
+  document.addEventListener('touchend', unlockAudio, false);
+  document.addEventListener('click', unlockAudio, false);
+  document.addEventListener('touchstart', function () {}, false); // enables :active on iOS
+
+  // stop the whole page from rubber-banding; let the recipe list scroll
+  document.addEventListener('touchmove', function (e) {
+    var sc = up(e.target, withCls('scroll'));
+    if (!sc || sc.scrollHeight <= sc.clientHeight) { e.preventDefault(); }
+  }, false);
+  rBody.addEventListener('touchstart', function () {
+    var top = rBody.scrollTop, max = rBody.scrollHeight - rBody.clientHeight;
+    if (max <= 0) { return; }
+    if (top <= 0) { rBody.scrollTop = 1; } else if (top >= max) { rBody.scrollTop = max - 1; }
+  }, false);
+
+  timerBtn.addEventListener('click', function () { renderTimer(); showPanel(timerPanel); }, false);
+  $('recipesBtn').addEventListener('click', function () { closeRecipe(); showPanel(recipesPanel); }, false);
+
+  document.addEventListener('click', function (e) {
+    var c = up(e.target, withAttr('data-close'));
+    if (c) { hidePanel($(c.getAttribute('data-close'))); }
+  }, false);
+
+  $('presets').addEventListener('click', function (e) {
+    var b = up(e.target, withAttr('data-min'));
+    if (b) { startTimer(parseInt(b.getAttribute('data-min'), 10) * 60000, ''); }
+  }, false);
+  $('tWrap').addEventListener('click', function (e) {
+    var b = up(e.target, withAttr('data-adj'));
+    if (b) { adjustTimer(parseInt(b.getAttribute('data-adj'), 10)); }
+  }, false);
+  tGo.addEventListener('click', toggleTimer, false);
+  $('tReset').addEventListener('click', resetTimer, false);
+
+  cards.addEventListener('click', function (e) {
+    var b = up(e.target, withAttr('data-i'));
+    if (b) { openRecipe(parseInt(b.getAttribute('data-i'), 10)); }
+  }, false);
+  $('rBack').addEventListener('click', closeRecipe, false);
+  rTimer.addEventListener('click', function () { hidePanel(recipesPanel); renderTimer(); showPanel(timerPanel); }, false);
+
+  rCols.addEventListener('click', function (e) {
+    var chip = up(e.target, withCls('chip'));
+    if (chip) {
+      var sec = parseInt(chip.getAttribute('data-sec'), 10);
+      var name = currentRecipe > -1 ? recipes[currentRecipe].name : '';
+      startTimer(sec * 1000, name);
+      toast('Timer started: ' + fmt(sec * 1000));
+      return;
+    }
+    var li = up(e.target, function (el) { return el.tagName === 'LI'; });
+    if (!li) { return; }
+    if (li.parentNode && hasCls(li.parentNode, 'ing')) { setCls(li, 'got', !hasCls(li, 'got')); }
+    else if (li.getAttribute('data-s') !== null) { setCurrentStep(li); }
+  }, false);
+
+  alarm.addEventListener('click', stopRing, false);
+
+  window.addEventListener('resize', layout, false);
+  window.addEventListener('orientationchange', function () { layout(); setTimeout(layout, 350); }, false);
+
+  /* ================= start ================= */
+  recipes = parseRecipes($('recipeText').textContent || '');
+  renderCards();
+  restoreTimer();
+  layout();
+  updateClock(true);
+  renderTimer();
+  setInterval(updateClock, 1000);
+  setInterval(tick, 250);
+  setTimeout(function () { body.classList.add('ready'); }, 600);
+})();
+</script>
+</body>
+</html>
