@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kitchen recipes</title>
-<meta name="claude:search" content="A home recipe site with six recipes: buttermilk biscuits, pancakes, cinnamon sugar scones, crepes, skillet cornbread and a half batch of spicy gingerbread cookies. Each recipe has a tick-off ingredient list, step-by-step method and tap-to-start kitchen timers. It opens with an illustrated sheet pan of the six bakes on a molasses-brown band, like a cookbook cover.">
+<meta name="claude:search" content="A home recipe site with seven recipes: buttermilk biscuits, pancakes, cinnamon sugar scones, crepes, skillet cornbread, a half batch of spicy gingerbread cookies and pecan sticky buns with a game-plan timeline. Each recipe has a tick-off ingredient list, step-by-step method and tap-to-start kitchen timers. It opens with an illustrated sheet pan of the seven bakes on a molasses-brown band, like a cookbook cover.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -39,10 +39,10 @@ a{color:#c4401f;color:var(--acc)}
 .nav a:hover{background:rgba(255,255,255,.12)}
 .hero h1{font-size:46px;margin-top:30px;color:#fff}
 .hero p{margin:10px 0 0;max-width:60ch;color:#ead9c6}
-.panwrap{max-width:-webkit-calc(58vh * 2.22);max-width:calc(58vh * 2.22);margin:24px auto 0}
-.panbox{position:relative;width:100%;height:0;padding-bottom:45%}
+.panwrap{max-width:-webkit-calc(58vh * 2.14);max-width:calc(58vh * 2.14);margin:24px auto 0}
+.panbox{position:relative;width:100%;height:0;padding-bottom:46.7%}
 .pan{position:absolute;left:0;top:0;width:100%;height:100%}
-.pan a text{font:600 26px Figtree,-apple-system,"Helvetica Neue",Helvetica,sans-serif;fill:#3a2a1d}
+.pan a text{font:600 30px Figtree,-apple-system,"Helvetica Neue",Helvetica,sans-serif;fill:#3a2a1d}
 .pan a:hover text,.pan a:focus text{fill:#c4401f}
 @media (max-width:600px){.hero h1{font-size:36px;margin-top:20px}.panwrap{margin-top:16px}}
 </style>
@@ -51,12 +51,12 @@ a{color:#c4401f;color:var(--acc)}
     <div class="top">
       <div class="brand">Kitchen</div>
       <nav class="nav scroll" aria-label="Recipes">
-        <a href="#biscuits">Biscuits</a><a href="#pancakes">Pancakes</a><a href="#scones">Scones</a><a href="#crepes">Crepes</a><a href="#cornbread">Cornbread</a><a href="#gingerbread">Gingerbread</a>
+        <a href="#biscuits">Biscuits</a><a href="#pancakes">Pancakes</a><a href="#scones">Scones</a><a href="#crepes">Crepes</a><a href="#cornbread">Cornbread</a><a href="#gingerbread">Gingerbread</a><a href="#stickybuns">Sticky buns</a>
       </nav>
     </div>
     <h1>Kitchen recipes</h1>
-    <p>Six we keep making, written out step by step. Tap anything on the sheet pan to jump to it.</p>
-    <div class="panwrap"><div class="panbox"><svg class="pan" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 540" role="img" aria-label="A sheet pan holding biscuits, pancakes, scones, crepes, a skillet of cornbread and a gingerbread snowflake">
+    <p>Seven we keep making, written out step by step. Tap anything on the sheet pan to jump to it.</p>
+    <div class="panwrap"><div class="panbox"><svg class="pan" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 560" role="img" aria-label="A sheet pan holding biscuits, pancakes, scones, crepes, a skillet of cornbread, a gingerbread snowflake and a pan of sticky buns">
       <defs>
         <linearGradient id="g-pan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e9ec"/><stop offset="1" stop-color="#c2c8ce"/></linearGradient>
         <linearGradient id="g-iron" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b4b51"/><stop offset="1" stop-color="#1d1d20"/></linearGradient>
@@ -70,6 +70,11 @@ a{color:#c4401f;color:var(--acc)}
           <rect x="-17" y="-84" width="34" height="84" rx="17" transform="rotate(300)"/>
           <circle r="36"/>
         </g>
+        <g id="bun">
+          <circle r="26" fill="#b5651f"/><circle r="21" fill="#d6893a"/>
+          <path d="M0 0m-3 0a3 3 0 1 1 6 0a7 7 0 1 1-14 0a11 11 0 1 1 22 0a15 15 0 1 1-30 0" fill="none" stroke="#8a4515" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="-9" cy="-11" rx="7" ry="3.5" fill="#5e3216" transform="rotate(-25 -9 -11)"/><ellipse cx="10" cy="9" rx="7" ry="3.5" fill="#5e3216" transform="rotate(30 10 9)"/>
+        </g>
         <g id="icing" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
           <path d="M0-22V-68M-10-54L0-64L10-54"/>
           <path d="M0-22V-68M-10-54L0-64L10-54" transform="rotate(60)"/>
@@ -79,13 +84,12 @@ a{color:#c4401f;color:var(--acc)}
           <path d="M0-22V-68M-10-54L0-64L10-54" transform="rotate(300)"/>
         </g>
       </defs>
-      <rect x="74" y="58" width="1080" height="470" rx="30" fill="#000" opacity=".28"/>
-      <rect x="56" y="36" width="1080" height="470" rx="30" fill="url(#g-pan)"/>
-      <rect x="80" y="60" width="1032" height="422" rx="18" fill="none" stroke="#a7aeb6" stroke-width="3"/>
+      <rect x="74" y="58" width="1080" height="490" rx="30" fill="#000" opacity=".28"/>
+      <rect x="56" y="36" width="1080" height="490" rx="30" fill="url(#g-pan)"/>
+      <rect x="80" y="60" width="1032" height="442" rx="18" fill="none" stroke="#a7aeb6" stroke-width="3"/>
       <path d="M90 63H1102" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>
 
-      <g transform="translate(0 -14)">
-      <a href="#biscuits" aria-label="Biscuits 2026">
+      <a href="#biscuits" aria-label="Biscuits 2026" transform="translate(191 215) scale(.82) translate(-236 -262)">
         <ellipse cx="244" cy="214" rx="74" ry="13" fill="#000" opacity=".14"/>
         <ellipse cx="236" cy="190" rx="68" ry="34" fill="#bf7b37"/>
         <rect x="168" y="124" width="136" height="66" fill="#d6964b"/>
@@ -95,7 +99,7 @@ a{color:#c4401f;color:var(--acc)}
         <text x="236" y="262" text-anchor="middle">Biscuits</text>
       </a>
 
-      <a href="#pancakes" aria-label="Pancakes">
+      <a href="#pancakes" aria-label="Pancakes" transform="translate(461 215) scale(.82) translate(-596 -262)">
         <ellipse cx="604" cy="214" rx="104" ry="13" fill="#000" opacity=".14"/>
         <ellipse cx="596" cy="196" rx="100" ry="26" fill="#b5773a"/><ellipse cx="596" cy="186" rx="100" ry="26" fill="#dea35b"/>
         <ellipse cx="596" cy="174" rx="100" ry="26" fill="#b5773a"/><ellipse cx="596" cy="164" rx="100" ry="26" fill="#e3aa60"/>
@@ -107,7 +111,7 @@ a{color:#c4401f;color:var(--acc)}
         <text x="596" y="262" text-anchor="middle">Pancakes</text>
       </a>
 
-      <a href="#scones" aria-label="Cinnamon sugar scones">
+      <a href="#scones" aria-label="Cinnamon sugar scones" transform="translate(731 215) scale(.82) translate(-956 -262)">
         <ellipse cx="962" cy="214" rx="96" ry="12" fill="#000" opacity=".14"/>
         <path d="M884 200L932 100L984 200Z" fill="#e0a052" stroke="#e0a052" stroke-width="16" stroke-linejoin="round"/>
         <path d="M962 204L1004 110L1046 204Z" fill="#d1904a" stroke="#d1904a" stroke-width="16" stroke-linejoin="round"/>
@@ -116,9 +120,7 @@ a{color:#c4401f;color:var(--acc)}
         <text x="956" y="262" text-anchor="middle">Scones</text>
       </a>
 
-      </g>
-      <g transform="translate(0 34)">
-      <a href="#crepes" aria-label="Crepes">
+      <a href="#crepes" aria-label="Crepes" transform="translate(1001 215) scale(.82) translate(-236 -442)">
         <ellipse cx="244" cy="402" rx="104" ry="11" fill="#000" opacity=".14"/>
         <path d="M140 394A96 96 0 0 1 332 394Z" fill="#f1d197"/>
         <path d="M236 394V304A90 90 0 0 1 326 394Z" fill="#e9c27f"/>
@@ -126,7 +128,7 @@ a{color:#c4401f;color:var(--acc)}
         <text x="236" y="442" text-anchor="middle">Crepes</text>
       </a>
 
-      <a href="#cornbread" aria-label="Glorious cornbread">
+      <a href="#cornbread" aria-label="Glorious cornbread" transform="translate(326 470) scale(.82) translate(-596 -442)">
         <ellipse cx="612" cy="412" rx="100" ry="11" fill="#000" opacity=".16"/>
         <rect x="660" y="320" width="130" height="26" rx="13" fill="url(#g-iron)"/>
         <circle cx="596" cy="326" r="84" fill="url(#g-iron)"/>
@@ -135,17 +137,26 @@ a{color:#c4401f;color:var(--acc)}
         <circle cx="596" cy="326" r="64" fill="none" stroke="#c7892d" stroke-width="5"/>
         <path d="M596 326V262M596 326L651 358M596 326L541 358" stroke="#c58a2c" stroke-width="3"/>
         <path d="M530 290A78 78 0 0 1 600 248" fill="none" stroke="#77777e" stroke-width="4" stroke-linecap="round"/>
-        <text x="596" y="442" text-anchor="middle">Cornbread</text>
+        <text x="596" y="458" text-anchor="middle">Cornbread</text>
       </a>
 
-      <a href="#gingerbread" aria-label="Spicy gingerbread cookies">
+      <a href="#gingerbread" aria-label="Spicy gingerbread cookies" transform="translate(596 470) scale(.82) translate(-956 -442)">
         <use href="#flake" xlink:href="#flake" x="964" y="338" fill="#000" opacity=".16"/>
         <use href="#flake" xlink:href="#flake" x="956" y="328" fill="#9b5a2a"/>
         <use href="#icing" xlink:href="#icing" x="956" y="328"/>
         <circle cx="956" cy="328" r="7" fill="#fff"/>
-        <text x="956" y="442" text-anchor="middle">Gingerbread</text>
+        <text x="956" y="458" text-anchor="middle">Gingerbread</text>
       </a>
-      </g>
+
+      <a href="#stickybuns" aria-label="Pecan sticky buns" transform="translate(866 470) scale(.82) translate(-956 -442)">
+        <rect x="874" y="242" width="180" height="180" rx="18" fill="#000" opacity=".16"/>
+        <rect x="866" y="234" width="180" height="180" rx="18" fill="url(#g-iron)"/>
+        <rect x="876" y="244" width="160" height="160" rx="12" fill="#7a3b12"/>
+        <use href="#bun" xlink:href="#bun" x="903" y="271"/><use href="#bun" xlink:href="#bun" x="956" y="271"/><use href="#bun" xlink:href="#bun" x="1009" y="271"/>
+        <use href="#bun" xlink:href="#bun" x="903" y="324"/><use href="#bun" xlink:href="#bun" x="956" y="324"/><use href="#bun" xlink:href="#bun" x="1009" y="324"/>
+        <use href="#bun" xlink:href="#bun" x="903" y="377"/><use href="#bun" xlink:href="#bun" x="956" y="377"/><use href="#bun" xlink:href="#bun" x="1009" y="377"/>
+        <text x="956" y="458" text-anchor="middle">Sticky buns</text>
+      </a>
     </svg></div></div>
   </div>
 </header>
@@ -414,6 +425,120 @@ a{color:#c4401f;color:var(--acc)}
 </section>
 
 <style>
+.plan{border-bottom:1px solid #eadfd3;border-bottom-color:var(--line)}
+.bar{position:relative;display:-webkit-flex;display:flex;margin-top:56px}
+.seg{min-width:84px;padding:10px 12px;font-size:15px;font-weight:700;line-height:1.25}
+.seg span{display:block;font-size:13px;font-weight:500;margin-top:2px}
+.seg.work{background:#c4401f;background:var(--acc);color:#fff}
+.seg.wait{background:rgba(31,23,17,.1);background:var(--chip)}
+.seg.oven{background:#4a2a17;background:var(--mol);color:#fff}
+.bar .seg:first-child{border-radius:12px 0 0 12px}
+.bar .seg:last-child{border-radius:0 12px 12px 0}
+.cara{position:absolute;bottom:100%;margin-bottom:6px;padding:4px 10px 6px;border:2px solid #d98a3d;border-bottom:0;border-radius:10px 10px 0 0;font-size:13px;font-weight:700;white-space:nowrap}
+.cara span{font-weight:500;color:#6b5a4c;color:var(--mute)}
+.plan p{margin:14px 0 0;max-width:80ch;font-size:15px;color:#6b5a4c;color:var(--mute)}
+.plan p b{color:var(--ink)}
+.ph{font-size:17px;font-weight:700;margin:24px 0 6px}
+.ph:first-of-type{margin-top:0}
+.ph span{font-size:14px;font-weight:600;margin-left:8px;color:#c4401f;color:var(--acc)}
+.steps.cont{counter-reset:s}
+.steps.cont ol{counter-reset:none}
+@media (max-width:600px){.bar{-webkit-flex-direction:column;flex-direction:column;margin-top:14px}.seg{min-width:0}.bar .seg:first-child{border-radius:12px 12px 0 0}.bar .seg:last-child{border-radius:0 0 12px 12px}.cara{position:static;margin:0;border:0;border-left:4px solid #d98a3d;border-radius:0;white-space:normal;padding:8px 12px;background:var(--tip);width:auto!important}}
+</style>
+<section class="rec" id="stickybuns">
+  <div class="rh band"><div class="w">
+    <h2>Pecan Sticky Buns</h2>
+    <ul class="meta"><li>12 buns</li><li>Deep 9×13-inch dish</li><li>Oven 350°F</li><li>Bake 30–40 min</li><li>3–5 hours, or overnight</li></ul>
+  </div></div>
+  <div class="plan band"><div class="w">
+    <h3>Game plan</h3>
+    <div class="bar">
+      <div class="seg work" style="-webkit-flex:20 1 0;flex:20 1 0">Mix + knead<span>20 min</span></div>
+      <div class="seg wait" style="-webkit-flex:75 1 0;flex:75 1 0">First rise<span>1–1½ hr</span></div>
+      <div class="cara" style="left:20%;width:19%">Caramel <span>start 45 min before the rise ends, then chill it in the dish</span></div>
+      <div class="seg work" style="-webkit-flex:25 1 0;flex:25 1 0">Shape<span>25 min</span></div>
+      <div class="seg wait" style="-webkit-flex:90 1 0;flex:90 1 0">Second rise<span>1–2 hr, or fridge overnight</span></div>
+      <div class="seg oven" style="-webkit-flex:35 1 0;flex:35 1 0">Bake + flip<span>30–40 min</span></div>
+    </div>
+    <p>Times assume active dry yeast. Instant yeast is slower on the first rise, 2–2½ hours, so add about an hour.</p>
+    <p><b>Overnight:</b> do everything through shaping the night before, cover the dish and refrigerate it up to 16 hours. Take it out 1 hour before baking.</p>
+    <p><b>Smaller batch:</b> halve everything for a 9-inch round or 8×8-inch pan.</p>
+  </div></div>
+  <div class="band"><div class="w body">
+    <div class="ing">
+      <h3>Dough</h3>
+      <ul>
+        <li><button class="ck" type="button">1 packet (7 grams, or 2 1/4 teaspoons) instant or active dry yeast</button></li>
+        <li><button class="ck" type="button">3/4 cup (175 ml) milk</button></li>
+        <li><button class="ck" type="button">1 tablespoon (10 grams) granulated sugar</button></li>
+        <li><button class="ck" type="button">6 tablespoons (85 grams) butter, melted and cooled to lukewarm</button></li>
+        <li><button class="ck" type="button">4 large egg yolks</button></li>
+        <li><button class="ck" type="button">1 large egg</button></li>
+        <li><button class="ck" type="button">3 3/4 cups (470 grams) all-purpose flour, plus more for dusting</button></li>
+        <li><button class="ck" type="button">1 teaspoon coarse or kosher salt</button></li>
+        <li><button class="ck" type="button">Oil or butter, for the bowl</button></li>
+      </ul>
+      <h3>Caramel</h3>
+      <ul>
+        <li><button class="ck" type="button">1/2 cup (113 grams) unsalted butter</button></li>
+        <li><button class="ck" type="button">3/4 cup (145 grams) dark brown sugar</button></li>
+        <li><button class="ck" type="button">3/4 cup (175 ml) heavy cream</button></li>
+        <li><button class="ck" type="button">1/3 cup (110 grams) honey</button></li>
+        <li><button class="ck" type="button">1/4 teaspoon coarse or kosher salt</button></li>
+      </ul>
+      <h3>Filling</h3>
+      <ul>
+        <li><button class="ck" type="button">1/4 cup (50 grams) packed dark brown sugar</button></li>
+        <li><button class="ck" type="button">2 tablespoons (25 grams) granulated sugar</button></li>
+        <li><button class="ck" type="button">1 teaspoon ground cinnamon</button></li>
+        <li><button class="ck" type="button">1/8 teaspoon coarse or kosher salt</button></li>
+        <li><button class="ck" type="button">1 1/2 tablespoons (20 grams) unsalted butter, melted</button></li>
+        <li><button class="ck" type="button">1 1/2 cups pecans, toasted, cooled and chopped (1 cup for the pan, 1/2 cup for the filling)</button></li>
+      </ul>
+      <button class="clear" type="button">Clear ticks</button>
+    </div>
+    <div class="steps cont">
+      <h3>Method</h3>
+      <h4 class="ph">Make the dough <span>start here</span></h4>
+      <ol>
+        <li tabindex="0">Warm the milk until just lukewarm, stir in the sugar and yeast, and let it sit <button class="t" type="button" data-m="5">5 minutes</button> until foamy. With instant yeast, skip the wait and stir it into cold milk with the sugar.</li>
+        <li tabindex="0">Whisk in the melted butter, egg yolks and whole egg.</li>
+        <li tabindex="0">Mix in half the flour, then the salt, then the rest of the flour, until you have a shaggy, craggy dough.</li>
+        <li tabindex="0">Knead until smooth, stretchy and elastic: 5 to 7 minutes in a stand mixer on low, or 5 to 10 minutes by hand.</li>
+        <li tabindex="0">Put the dough in an oiled bowl, cover, and let it double: about <button class="t" type="button" data-m="60">1–1½ hours</button> with active dry yeast, or <button class="t" type="button" data-m="120">2–2½ hours</button> with instant.</li>
+      </ol>
+      <h4 class="ph">Make the caramel <span>about 45 min before the dough has doubled</span></h4>
+      <ol>
+        <li tabindex="0">Bring the butter, brown sugar, cream, honey and salt to a boil in a saucepan, then simmer <button class="t" type="button" data-m="3">3–5 minutes</button>, until golden and glossy.</li>
+        <li tabindex="0">Pour it into the 9×13-inch dish and put the dish in the fridge so the caramel cools while you shape.</li>
+        <li tabindex="0">Stir the filling's brown sugar, granulated sugar, cinnamon and salt together in a small bowl.</li>
+      </ol>
+      <h4 class="ph">Shape <span>once the dough has doubled</span></h4>
+      <ol>
+        <li tabindex="0">Take the dish out and scatter 1 cup of the pecans over the chilled caramel.</li>
+        <li tabindex="0">On a floured counter, roll the dough into a rectangle 18 inches wide.</li>
+        <li tabindex="0">Brush it with the melted butter, sprinkle the filling evenly over it, and scatter on the remaining 1/2 cup of pecans.</li>
+        <li tabindex="0">Roll it up tightly from the long side into an 18-inch log.</li>
+        <li tabindex="0">Cut it into 12 pieces, about 1 1/2 inches each, with a serrated knife. Set them cut side up on the caramel and pecans.</li>
+      </ol>
+      <h4 class="ph">Second rise <span>1–2 hr, or overnight</span></h4>
+      <ol>
+        <li tabindex="0">Cover the dish and let the buns puff, <button class="t" type="button" data-m="60">1–2 hours</button> at room temperature. Or refrigerate up to 16 hours and take them out <button class="t" type="button" data-m="60">1 hour</button> before baking.</li>
+        <li tabindex="0">Heat the oven to 350°F while they finish rising.</li>
+      </ol>
+      <h4 class="ph">Bake and flip <span>350°F</span></h4>
+      <ol>
+        <li tabindex="0">Bake <button class="t" type="button" data-m="30">30–40 minutes</button>, until golden and the center reads 185°F. If the tops brown too fast, lay foil over them.</li>
+        <li tabindex="0">Let the dish rest on a rack <button class="t" type="button" data-m="2">2–3 minutes</button>, and no longer, so the caramel is still loose.</li>
+        <li tabindex="0">Set a tray over the dish and flip it in one confident move. Spoon any caramel left in the dish over the buns.</li>
+      </ol>
+      <p class="tip">The caramel is molten when you flip. Wear oven mitts and turn the dish away from you.</p>
+      <p class="src">Adapted from <a href="https://smittenkitchen.com/2015/02/pecan-sticky-buns-news/">Smitten Kitchen's pecan sticky buns</a>.</p>
+    </div>
+  </div></div>
+</section>
+
+<style>
 .foot{background:#4a2a17;background:var(--mol);color:#ead9c6;font-size:15px}
 .foot p{margin:0 0 6px;max-width:70ch}
 .foot a{color:#f6c453}
@@ -427,7 +552,7 @@ a{color:#c4401f;color:var(--acc)}
 @keyframes pulse{to{box-shadow:0 0 0 10px rgba(196,64,31,.25)}}
 </style>
 <footer class="foot band"><div class="w">
-  <p>Scones and gingerbread adapted from <a href="https://smittenkitchen.com/">Smitten Kitchen</a>. The first five also live on the <a href="https://jacobalindsey-stack.github.io/kitchen/">kitchen clock</a>.</p>
+  <p>Scones, gingerbread and sticky buns adapted from <a href="https://smittenkitchen.com/">Smitten Kitchen</a>. The first five also live on the <a href="https://jacobalindsey-stack.github.io/kitchen/">kitchen clock</a>.</p>
   <p>Tap an ingredient to tick it off and a step to mark it done. Ticks are saved in this browser only.</p>
 </div></footer>
 
