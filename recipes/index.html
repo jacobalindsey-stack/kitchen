@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kitchen recipes</title>
+<meta name="claude:search" content="A home recipe site with six recipes: buttermilk biscuits, pancakes, cinnamon sugar scones, crepes, skillet cornbread and a half batch of spicy gingerbread cookies. Each recipe has a tick-off ingredient list, step-by-step method and tap-to-start kitchen timers. It opens with an illustrated sheet pan of the six bakes on a molasses-brown band, like a cookbook cover.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--ink:#1f1711;--mute:#6b5a4c;--mol:#4a2a17;--but:#f6c453;--hd:#f6c453;--hdink:#1f1711;--acc:#c4401f;--line:#eadfd3;--chip:rgba(31,23,17,.1);--hov:#fbf4ea;--tbg:#fde7d9;--tip:#fffaf0;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16100b;--ink:#f3ebe2;--mute:#b9a796;--mol:#2a170b;--hd:#3a2414;--hdink:#f6c453;--acc:#ff7a55;--line:#33261b;--chip:rgba(246,196,83,.14);--hov:#21170f;--tbg:#3a1f14;--tip:#1f170f}}
+:root[data-theme=dark]{--bg:#16100b;--ink:#f3ebe2;--mute:#b9a796;--mol:#2a170b;--hd:#3a2414;--hdink:#f6c453;--acc:#ff7a55;--line:#33261b;--chip:rgba(246,196,83,.14);--hov:#21170f;--tbg:#3a1f14;--tip:#1f170f;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;background:var(--bg);color:#1f1711;color:var(--ink);font:17px/1.55 Figtree,-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;overflow-x:hidden;-webkit-text-size-adjust:100%}
+h1,h2{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.05;margin:0}
+h3{font-size:15px;font-weight:700;margin:0 0 10px;color:#6b5a4c;color:var(--mute)}
+.band{padding:48px 5%}
+@media (max-width:600px){.band{padding:28px 16px}}
+.w{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+a{color:#c4401f;color:var(--acc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:#4a2a17;background:var(--mol);color:#fbf3ea;padding-bottom:32px}
+.top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.brand{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;color:#f6c453;margin-right:20px}
+.nav{display:-webkit-flex;display:flex;margin-left:auto;max-width:100%}
+.nav a{-webkit-flex:none;flex:none;color:#fbf3ea;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:999px}
+.nav a:hover{background:rgba(255,255,255,.12)}
+.hero h1{font-size:46px;margin-top:30px;color:#fff}
+.hero p{margin:10px 0 0;max-width:60ch;color:#ead9c6}
+.panwrap{max-width:-webkit-calc(58vh * 2.22);max-width:calc(58vh * 2.22);margin:24px auto 0}
+.panbox{position:relative;width:100%;height:0;padding-bottom:45%}
+.pan{position:absolute;left:0;top:0;width:100%;height:100%}
+.pan a text{font:600 26px Figtree,-apple-system,"Helvetica Neue",Helvetica,sans-serif;fill:#3a2a1d}
+.pan a:hover text,.pan a:focus text{fill:#c4401f}
+@media (max-width:600px){.hero h1{font-size:36px;margin-top:20px}.panwrap{margin-top:16px}}
+</style>
+<header class="hero band">
+  <div class="w">
+    <div class="top">
+      <div class="brand">Kitchen</div>
+      <nav class="nav scroll" aria-label="Recipes">
+        <a href="#biscuits">Biscuits</a><a href="#pancakes">Pancakes</a><a href="#scones">Scones</a><a href="#crepes">Crepes</a><a href="#cornbread">Cornbread</a><a href="#gingerbread">Gingerbread</a>
+      </nav>
+    </div>
+    <h1>Kitchen recipes</h1>
+    <p>Six we keep making, written out step by step. Tap anything on the sheet pan to jump to it.</p>
+    <div class="panwrap"><div class="panbox"><svg class="pan" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 540" role="img" aria-label="A sheet pan holding biscuits, pancakes, scones, crepes, a skillet of cornbread and a gingerbread snowflake">
+      <defs>
+        <linearGradient id="g-pan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e9ec"/><stop offset="1" stop-color="#c2c8ce"/></linearGradient>
+        <linearGradient id="g-iron" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b4b51"/><stop offset="1" stop-color="#1d1d20"/></linearGradient>
+        <linearGradient id="g-corn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f8d36a"/><stop offset="1" stop-color="#e0a73b"/></linearGradient>
+        <g id="flake">
+          <rect x="-17" y="-84" width="34" height="84" rx="17"/>
+          <rect x="-17" y="-84" width="34" height="84" rx="17" transform="rotate(60)"/>
+          <rect x="-17" y="-84" width="34" height="84" rx="17" transform="rotate(120)"/>
+          <rect x="-17" y="-84" width="34" height="84" rx="17" transform="rotate(180)"/>
+          <rect x="-17" y="-84" width="34" height="84" rx="17" transform="rotate(240)"/>
+          <rect x="-17" y="-84" width="34" height="84" rx="17" transform="rotate(300)"/>
+          <circle r="36"/>
+        </g>
+        <g id="icing" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M0-22V-68M-10-54L0-64L10-54"/>
+          <path d="M0-22V-68M-10-54L0-64L10-54" transform="rotate(60)"/>
+          <path d="M0-22V-68M-10-54L0-64L10-54" transform="rotate(120)"/>
+          <path d="M0-22V-68M-10-54L0-64L10-54" transform="rotate(180)"/>
+          <path d="M0-22V-68M-10-54L0-64L10-54" transform="rotate(240)"/>
+          <path d="M0-22V-68M-10-54L0-64L10-54" transform="rotate(300)"/>
+        </g>
+      </defs>
+      <rect x="74" y="58" width="1080" height="470" rx="30" fill="#000" opacity=".28"/>
+      <rect x="56" y="36" width="1080" height="470" rx="30" fill="url(#g-pan)"/>
+      <rect x="80" y="60" width="1032" height="422" rx="18" fill="none" stroke="#a7aeb6" stroke-width="3"/>
+      <path d="M90 63H1102" stroke="#fff" stroke-opacity=".75" stroke-width="3"/>
+
+      <g transform="translate(0 -14)">
+      <a href="#biscuits" aria-label="Biscuits 2026">
+        <ellipse cx="244" cy="214" rx="74" ry="13" fill="#000" opacity=".14"/>
+        <ellipse cx="236" cy="190" rx="68" ry="34" fill="#bf7b37"/>
+        <rect x="168" y="124" width="136" height="66" fill="#d6964b"/>
+        <path d="M170 150Q236 172 302 150M170 170Q236 192 302 170" fill="none" stroke="#b5743a" stroke-width="3"/>
+        <ellipse cx="236" cy="124" rx="68" ry="34" fill="#f0c47c"/>
+        <ellipse cx="222" cy="116" rx="36" ry="15" fill="#f7d89f"/>
+        <text x="236" y="262" text-anchor="middle">Biscuits</text>
+      </a>
+
+      <a href="#pancakes" aria-label="Pancakes">
+        <ellipse cx="604" cy="214" rx="104" ry="13" fill="#000" opacity=".14"/>
+        <ellipse cx="596" cy="196" rx="100" ry="26" fill="#b5773a"/><ellipse cx="596" cy="186" rx="100" ry="26" fill="#dea35b"/>
+        <ellipse cx="596" cy="174" rx="100" ry="26" fill="#b5773a"/><ellipse cx="596" cy="164" rx="100" ry="26" fill="#e3aa60"/>
+        <ellipse cx="596" cy="152" rx="100" ry="26" fill="#b5773a"/><ellipse cx="596" cy="142" rx="100" ry="26" fill="#eab96f"/>
+        <ellipse cx="600" cy="142" rx="64" ry="15" fill="#9a521f" opacity=".85"/>
+        <path d="M656 146q8 14 3 32q-8 5-10-4q0-15 7-28z" fill="#9a521f" opacity=".9"/>
+        <rect x="578" y="122" width="40" height="20" rx="4" fill="#f4cf5e"/>
+        <rect x="578" y="118" width="40" height="12" rx="4" fill="#ffe58c"/>
+        <text x="596" y="262" text-anchor="middle">Pancakes</text>
+      </a>
+
+      <a href="#scones" aria-label="Cinnamon sugar scones">
+        <ellipse cx="962" cy="214" rx="96" ry="12" fill="#000" opacity=".14"/>
+        <path d="M884 200L932 100L984 200Z" fill="#e0a052" stroke="#e0a052" stroke-width="16" stroke-linejoin="round"/>
+        <path d="M962 204L1004 110L1046 204Z" fill="#d1904a" stroke="#d1904a" stroke-width="16" stroke-linejoin="round"/>
+        <path d="M906 176q22-18 46 0M978 182q20-16 44 0" fill="none" stroke="#8f4c22" stroke-width="4" stroke-linecap="round"/>
+        <g fill="#fff8ec"><circle cx="925" cy="140" r="3"/><circle cx="940" cy="158" r="2.5"/><circle cx="912" cy="190" r="2.5"/><circle cx="955" cy="188" r="3"/><circle cx="1004" cy="146" r="3"/><circle cx="992" cy="170" r="2.5"/><circle cx="1020" cy="192" r="2.5"/></g>
+        <text x="956" y="262" text-anchor="middle">Scones</text>
+      </a>
+
+      </g>
+      <g transform="translate(0 34)">
+      <a href="#crepes" aria-label="Crepes">
+        <ellipse cx="244" cy="402" rx="104" ry="11" fill="#000" opacity=".14"/>
+        <path d="M140 394A96 96 0 0 1 332 394Z" fill="#f1d197"/>
+        <path d="M236 394V304A90 90 0 0 1 326 394Z" fill="#e9c27f"/>
+        <g fill="#cf9650" opacity=".55"><circle cx="180" cy="370" r="7"/><circle cx="205" cy="340" r="5"/><circle cx="170" cy="385" r="4"/><circle cx="262" cy="350" r="6"/><circle cx="290" cy="372" r="8"/><circle cx="276" cy="330" r="4"/></g>
+        <text x="236" y="442" text-anchor="middle">Crepes</text>
+      </a>
+
+      <a href="#cornbread" aria-label="Glorious cornbread">
+        <ellipse cx="612" cy="412" rx="100" ry="11" fill="#000" opacity=".16"/>
+        <rect x="660" y="320" width="130" height="26" rx="13" fill="url(#g-iron)"/>
+        <circle cx="596" cy="326" r="84" fill="url(#g-iron)"/>
+        <circle cx="596" cy="326" r="72" fill="#28282b"/>
+        <circle cx="596" cy="326" r="67" fill="url(#g-corn)"/>
+        <circle cx="596" cy="326" r="64" fill="none" stroke="#c7892d" stroke-width="5"/>
+        <path d="M596 326V262M596 326L651 358M596 326L541 358" stroke="#c58a2c" stroke-width="3"/>
+        <path d="M530 290A78 78 0 0 1 600 248" fill="none" stroke="#77777e" stroke-width="4" stroke-linecap="round"/>
+        <text x="596" y="442" text-anchor="middle">Cornbread</text>
+      </a>
+
+      <a href="#gingerbread" aria-label="Spicy gingerbread cookies">
+        <use href="#flake" xlink:href="#flake" x="964" y="338" fill="#000" opacity=".16"/>
+        <use href="#flake" xlink:href="#flake" x="956" y="328" fill="#9b5a2a"/>
+        <use href="#icing" xlink:href="#icing" x="956" y="328"/>
+        <circle cx="956" cy="328" r="7" fill="#fff"/>
+        <text x="956" y="442" text-anchor="middle">Gingerbread</text>
+      </a>
+      </g>
+    </svg></div></div>
+  </div>
+</header>
+
+<style>
+.rec{border-bottom:1px solid #eadfd3;border-bottom-color:var(--line)}
+.rh{background:#f6c453;background:var(--hd);color:#1f1711;color:var(--hdink);padding-top:30px;padding-bottom:30px}
+.rh h2{font-size:42px}
+.meta{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px 0 0;padding:0;list-style:none}
+.meta li{font-size:15px;font-weight:600;padding:6px 12px;margin:8px 8px 0 0;border-radius:999px;background:rgba(31,23,17,.1);background:var(--chip)}
+.meta .half{background:#c4401f;background:var(--acc);color:#fff}
+.body{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap}
+.ing{-webkit-flex:5 1 300px;flex:5 1 300px;padding-right:48px}
+.steps{-webkit-flex:7 1 380px;flex:7 1 380px}
+@media (max-width:760px){.ing{padding-right:0;margin-bottom:24px}}
+@media (max-width:600px){.rh h2{font-size:32px}.rh{padding-top:22px;padding-bottom:22px}}
+.ing ul{list-style:none;margin:0 0 22px;padding:0}
+.ck{display:-webkit-flex;display:flex;-webkit-align-items:flex-start;align-items:flex-start;width:100%;min-height:44px;padding:9px 0;border:0;border-bottom:1px solid #eadfd3;border-bottom-color:var(--line);background:none;text-align:left;line-height:1.4;-webkit-appearance:none}
+.ck::before{content:"";-webkit-flex:none;flex:none;width:20px;height:20px;margin:1px 12px 0 0;border-radius:50%;border:2px solid #6b5a4c;border-color:var(--mute)}
+.ck[aria-pressed=true]{color:var(--mute);text-decoration:line-through}
+.ck[aria-pressed=true]::before{background:var(--acc);border-color:var(--acc)}
+.steps ol{list-style:none;counter-reset:s;margin:0;padding:0}
+.steps ol>li{counter-increment:s;position:relative;padding:12px 12px 12px 52px;margin-bottom:4px;border-radius:14px;cursor:pointer;max-width:68ch}
+.steps ol>li::before{content:counter(s);position:absolute;left:8px;top:11px;width:32px;height:32px;line-height:32px;text-align:center;border-radius:50%;font-weight:700;font-size:15px;background:#c4401f;background:var(--acc);color:#fff}
+.steps ol>li:hover{background:var(--hov)}
+.steps ol>li.done{color:var(--mute)}
+.steps ol>li.done::before{content:"\2713";background:var(--line);color:var(--mute)}
+.t{display:inline;border:0;padding:2px 10px;border-radius:999px;background:#fde7d9;background:var(--tbg);color:#c4401f;color:var(--acc);font-weight:700;white-space:nowrap;-webkit-appearance:none}
+.t::before{content:"\25B6\FE0E\00a0";font-size:.75em}
+.tip{margin:18px 0 0;padding:14px 16px;border-left:4px solid #f6c453;background:#fffaf0;background:var(--tip);max-width:68ch}
+.src{margin:14px 0 0;font-size:15px;color:#6b5a4c;color:var(--mute)}
+.clear{margin-top:4px;border:1px solid #eadfd3;border-color:var(--line);background:none;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;color:var(--mute);min-height:44px;-webkit-appearance:none}
+.sub{margin-top:28px}
+</style>
+
+<section class="rec" id="biscuits">
+  <div class="rh band"><div class="w">
+    <h2>Biscuits 2026</h2>
+    <ul class="meta"><li>Standard recipe for 2 people</li><li>Oven 425°F</li><li>Bake 12–15 min</li></ul>
+  </div></div>
+  <div class="band"><div class="w body">
+    <div class="ing">
+      <h3>Ingredients</h3>
+      <ul>
+        <li><button class="ck" type="button">2 cups (280 grams) all-purpose flour</button></li>
+        <li><button class="ck" type="button">1 tablespoon sugar</button></li>
+        <li><button class="ck" type="button">1 tablespoon baking powder</button></li>
+        <li><button class="ck" type="button">1 teaspoon (5 grams) table salt</button></li>
+        <li><button class="ck" type="button">3/4 teaspoon baking soda</button></li>
+        <li><button class="ck" type="button">8 tablespoons (125 grams) chilled unsalted butter, cut into small chunks</button></li>
+        <li><button class="ck" type="button">3/4 cup (175 ml) buttermilk</button></li>
+      </ul>
+      <button class="clear" type="button">Clear ticks</button>
+    </div>
+    <div class="steps">
+      <h3>Method</h3>
+      <ol>
+        <li tabindex="0">Heat the oven to 425°F and line a baking sheet with parchment.</li>
+        <li tabindex="0">Whisk the flour, sugar, baking powder, salt and baking soda in a large bowl.</li>
+        <li tabindex="0">Add the cold butter and work it in with a pastry cutter or your fingertips until the biggest pieces are the size of peas. Move quickly so it stays cold.</li>
+        <li tabindex="0">Pour in the buttermilk and stir with a fork just until a shaggy dough forms. A few dry bits are fine.</li>
+        <li tabindex="0">Turn the dough onto a floured counter and pat it into a rectangle about 1 inch thick. Fold it in half, pat it out again, and repeat twice more to build layers.</li>
+        <li tabindex="0">Pat it to about 3/4 inch and cut straight down with a floured cutter, without twisting. Set the biscuits on the sheet so they just touch.</li>
+        <li tabindex="0">Bake <button class="t" type="button" data-m="12">12–15 minutes</button>, until tall and deep golden.</li>
+      </ol>
+      <p class="tip">Cold butter makes the layers. If the kitchen is warm, chill the cut biscuits for 10 minutes before they go in.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="rec" id="pancakes">
+  <div class="rh band"><div class="w">
+    <h2>Pancakes</h2>
+    <ul class="meta"><li>Standard recipe</li><li>Skillet, medium heat</li></ul>
+  </div></div>
+  <div class="band"><div class="w body">
+    <div class="ing">
+      <h3>Ingredients</h3>
+      <ul>
+        <li><button class="ck" type="button">1 egg</button></li>
+        <li><button class="ck" type="button">1 cup flour</button></li>
+        <li><button class="ck" type="button">1 cup milk</button></li>
+        <li><button class="ck" type="button">1 teaspoon salt</button></li>
+        <li><button class="ck" type="button">1 teaspoon baking powder</button></li>
+        <li><button class="ck" type="button">1 tablespoon sugar</button></li>
+        <li><button class="ck" type="button">Butter, for the skillet</button></li>
+      </ul>
+      <button class="clear" type="button">Clear ticks</button>
+    </div>
+    <div class="steps">
+      <h3>Method</h3>
+      <ol>
+        <li tabindex="0">Whisk the flour, sugar, baking powder and salt in a bowl.</li>
+        <li tabindex="0">In a second bowl, whisk the egg and milk together.</li>
+        <li tabindex="0">Pour the wet into the dry and stir just until no dry flour shows. Lumps are good; overmixing makes tough pancakes. Let the batter sit <button class="t" type="button" data-m="5">5 minutes</button> while the pan heats.</li>
+        <li tabindex="0">Heat a skillet over medium and melt a little butter in it.</li>
+        <li tabindex="0">Pour about 1/4 cup of batter per pancake. Flip when bubbles pop on top and the edges look set, about <button class="t" type="button" data-m="2">2 minutes</button>, then cook <button class="t" type="button" data-m="1">1 minute</button> more.</li>
+        <li tabindex="0">Add a little butter between batches. Keep finished pancakes warm in a 200°F oven.</li>
+      </ol>
+    </div>
+  </div></div>
+</section>
+
+<section class="rec" id="scones">
+  <div class="rh band"><div class="w">
+    <h2>Cinnamon Sugar Scones</h2>
+    <ul class="meta"><li>Standard recipe for 6 scones</li><li>Oven 375°F</li><li>Bake 15–17 min</li></ul>
+  </div></div>
+  <div class="band"><div class="w body">
+    <div class="ing">
+      <h3>Ingredients</h3>
+      <ul>
+        <li><button class="ck" type="button">1 3/4 cups (230 grams) all-purpose flour</button></li>
+        <li><button class="ck" type="button">3 tablespoons sugar</button></li>
+        <li><button class="ck" type="button">1 tablespoon baking powder</button></li>
+        <li><button class="ck" type="button">1/2 teaspoon salt</button></li>
+        <li><button class="ck" type="button">8 tablespoons (115 grams) chilled unsalted butter, diced</button></li>
+        <li><button class="ck" type="button">1/4 cup (60 ml) cold half-and-half</button></li>
+        <li><button class="ck" type="button">1 egg</button></li>
+      </ul>
+      <h3>Cinnamon sugar</h3>
+      <ul>
+        <li><button class="ck" type="button">2 tablespoons sugar</button></li>
+        <li><button class="ck" type="button">2 teaspoons cinnamon</button></li>
+        <li><button class="ck" type="button">1 tablespoon sugar, for the top</button></li>
+      </ul>
+      <button class="clear" type="button">Clear ticks</button>
+    </div>
+    <div class="steps">
+      <h3>Method</h3>
+      <ol>
+        <li tabindex="0">Heat the oven to 375°F and line a baking sheet with parchment. Stir the 2 tablespoons sugar and the cinnamon together in a small bowl.</li>
+        <li tabindex="0">Whisk the flour, 3 tablespoons sugar, baking powder and salt in a large bowl.</li>
+        <li tabindex="0">Work in the butter with a pastry cutter or your fingertips until it's in pea-size pieces.</li>
+        <li tabindex="0">Whisk the half-and-half and egg, pour it in, and stir until the dough just comes together.</li>
+        <li tabindex="0">On a floured counter, pat the dough into a rectangle. Sprinkle half the cinnamon sugar over one half, fold the other half over it, and pat it out again. Repeat with the rest of the cinnamon sugar.</li>
+        <li tabindex="0">Pat the dough into a round about 1 inch thick and cut it into 6 wedges. Set them on the sheet and sprinkle with the last tablespoon of sugar.</li>
+        <li tabindex="0">Bake <button class="t" type="button" data-m="15">15–17 minutes</button>, until golden at the edges.</li>
+      </ol>
+      <p class="src">Adapted from <a href="https://smittenkitchen.com/2019/09/cinnamon-sugar-scones/">Smitten Kitchen's cinnamon sugar scones</a>.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="rec" id="crepes">
+  <div class="rh band"><div class="w">
+    <h2>Crepes</h2>
+    <ul class="meta"><li>Standard recipe</li><li>Medium skillet</li></ul>
+  </div></div>
+  <div class="band"><div class="w body">
+    <div class="ing">
+      <h3>Ingredients</h3>
+      <ul>
+        <li><button class="ck" type="button">2 eggs</button></li>
+        <li><button class="ck" type="button">Pinch of salt</button></li>
+        <li><button class="ck" type="button">1 cup milk</button></li>
+        <li><button class="ck" type="button">1 cup water</button></li>
+        <li><button class="ck" type="button">Up to 1/2 cup more water, for consistency</button></li>
+        <li><button class="ck" type="button">1 1/2 cups flour</button></li>
+        <li><button class="ck" type="button">Butter, for the skillet</button></li>
+      </ul>
+      <button class="clear" type="button">Clear ticks</button>
+    </div>
+    <div class="steps">
+      <h3>Method</h3>
+      <ol>
+        <li tabindex="0">Put the eggs, salt, milk and 1 cup water in a blender, or whisk them hard in a bowl.</li>
+        <li tabindex="0">With the blender running, or while whisking fast, sift in the flour a little at a time until smooth.</li>
+        <li tabindex="0">Add more water a splash at a time, up to 1/2 cup, until the batter is like a melted milkshake: it pours easily and coats a spoon thinly.</li>
+        <li tabindex="0">If you have time, let it rest <button class="t" type="button" data-m="20">20 minutes</button>. The crepes come out thinner and more tender.</li>
+        <li tabindex="0">Heat a skillet over medium and wipe it with a little butter. Pour in about 1/4 cup of batter and tilt the pan right away so it spreads thin.</li>
+        <li tabindex="0">Cook until the edges lift and the bottom is spotted golden, about <button class="t" type="button" data-m="1">1 minute</button>. Flip and give it 20 to 30 seconds more.</li>
+      </ol>
+      <p class="tip">The first crepe is the test. If it's thick, thin the batter a little; if it tears, give the pan more heat.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="rec" id="cornbread">
+  <div class="rh band"><div class="w">
+    <h2>Glorious Cornbread</h2>
+    <ul class="meta"><li>Standard recipe</li><li>Oven 450°F</li><li>Bake 30 min</li></ul>
+  </div></div>
+  <div class="band"><div class="w body">
+    <div class="ing">
+      <h3>Ingredients</h3>
+      <ul>
+        <li><button class="ck" type="button">1 teaspoon salt</button></li>
+        <li><button class="ck" type="button">1 teaspoon baking powder</button></li>
+        <li><button class="ck" type="button">1 3/4 cups buttermilk</button></li>
+        <li><button class="ck" type="button">2 eggs</button></li>
+        <li><button class="ck" type="button">1 1/2 cups cornmeal</button></li>
+        <li><button class="ck" type="button">2 tablespoons melted vegan butter, for the skillet</button></li>
+      </ul>
+      <button class="clear" type="button">Clear ticks</button>
+    </div>
+    <div class="steps">
+      <h3>Method</h3>
+      <ol>
+        <li tabindex="0">Put a cast-iron skillet (10-inch works) in the oven and heat it to 450°F. Give the skillet time to get properly hot.</li>
+        <li tabindex="0">Whisk the salt, baking powder, buttermilk and eggs, then stir in the cornmeal.</li>
+        <li tabindex="0">Pull out the hot skillet, add the vegan butter, swirl, and put it back in the oven until the butter browns, a few minutes. Watch it closely.</li>
+        <li tabindex="0">Pour the batter straight onto the browned butter. It should sizzle at the edges.</li>
+        <li tabindex="0">Bake <button class="t" type="button" data-m="30">30 minutes</button>, until golden on top and pulling away from the sides.</li>
+      </ol>
+      <p class="tip">Keep a mitt on that handle the whole time. Cast iron at 450°F stays dangerously hot long after it leaves the oven.</p>
+    </div>
+  </div></div>
+</section>
+
+<section class="rec" id="gingerbread">
+  <div class="rh band"><div class="w">
+    <h2>Spicy Gingerbread Cookies</h2>
+    <ul class="meta"><li class="half">Half batch</li><li>About 8 large (7-inch) cookies</li><li>Oven 350°F</li><li>Chill 1 hr</li><li>Bake 12–14 min</li></ul>
+  </div></div>
+  <div class="band"><div class="w body">
+    <div class="ing">
+      <h3>Ingredients</h3>
+      <ul>
+        <li><button class="ck" type="button">3 cups all-purpose flour, plus more for rolling</button></li>
+        <li><button class="ck" type="button">1/2 teaspoon baking soda</button></li>
+        <li><button class="ck" type="button">1/4 teaspoon baking powder</button></li>
+        <li><button class="ck" type="button">2 teaspoons ground ginger</button></li>
+        <li><button class="ck" type="button">2 teaspoons ground cinnamon</button></li>
+        <li><button class="ck" type="button">3/4 teaspoon ground cloves</button></li>
+        <li><button class="ck" type="button">1/2 teaspoon finely ground pepper</button></li>
+        <li><button class="ck" type="button">3/4 teaspoon coarse salt</button></li>
+        <li><button class="ck" type="button">1/2 cup (1 stick) unsalted butter, at room temperature</button></li>
+        <li><button class="ck" type="button">1/2 cup packed dark brown sugar</button></li>
+        <li><button class="ck" type="button">1 large egg</button></li>
+        <li><button class="ck" type="button">1/2 cup unsulfured molasses</button></li>
+      </ul>
+      <h3>To decorate</h3>
+      <ul>
+        <li><button class="ck" type="button">Royal icing (recipe below)</button></li>
+        <li><button class="ck" type="button">Fine sanding sugar</button></li>
+        <li><button class="ck" type="button">Sugar decorations</button></li>
+      </ul>
+      <button class="clear" type="button">Clear ticks</button>
+    </div>
+    <div class="steps">
+      <h3>Method</h3>
+      <ol>
+        <li tabindex="0">Whisk the flour, baking soda, baking powder, ginger, cinnamon, cloves, pepper and salt in a bowl. Set it aside.</li>
+        <li tabindex="0">Beat the butter and brown sugar with a mixer until light and fluffy, about 3 minutes.</li>
+        <li tabindex="0">Beat in the egg, then the molasses.</li>
+        <li tabindex="0">On low speed, add the dry ingredients and mix just until combined.</li>
+        <li tabindex="0">Split the dough in half, flatten each piece into a disk, wrap them, and chill until firm, about <button class="t" type="button" data-m="60">1 hour</button>. The dough keeps up to 2 days.</li>
+        <li tabindex="0">Heat the oven to 350°F and line baking sheets with parchment. Roll one disk on a floured counter to 1/4 inch thick.</li>
+        <li tabindex="0">Cut out shapes and set them 2 inches apart on the sheets. Chill the cut cookies <button class="t" type="button" data-m="15">15 minutes</button> so they hold their edges.</li>
+        <li tabindex="0">Bake <button class="t" type="button" data-m="12">12–14 minutes</button>, until crisp but not dark. Let them cool on the sheets set on wire racks.</li>
+        <li tabindex="0">Once completely cool, pipe on the icing, sprinkle with sanding sugar, wait 5 minutes and tap off the extra. Let the icing set at room temperature, about 1 hour.</li>
+      </ol>
+      <p class="tip">Halved from the original 16-cookie batch, so there's no splitting an egg. Smaller cutters make more cookies and bake faster; start checking them a few minutes early.</p>
+
+      <div class="sub">
+        <h3>Simple royal icing</h3>
+        <ol>
+          <li tabindex="0">Beat 2 cups powdered sugar, 1 1/2 tablespoons meringue powder and 2 1/2 tablespoons water on medium until thick, glossy and holding a peak, 5 to 7 minutes.</li>
+          <li tabindex="0">For outlines, use it as is. To flood the centers, stir in water a few drops at a time until it settles flat in about 10 seconds. Keep it covered; it crusts fast.</li>
+        </ol>
+        <p class="src">The icing isn't part of the original recipe, which points to a separate royal icing. Cookies adapted from <a href="https://smittenkitchen.com/2010/12/spicy-gingerbread-cookies/">Smitten Kitchen's spicy gingerbread cookies</a>.</p>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<style>
+.foot{background:#4a2a17;background:var(--mol);color:#ead9c6;font-size:15px}
+.foot p{margin:0 0 6px;max-width:70ch}
+.foot a{color:#f6c453}
+#timer{position:fixed;left:50%;bottom:16px;-webkit-transform:translateX(-50%);transform:translateX(-50%);display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;padding:8px 8px 8px 18px;border-radius:999px;background:#4a2a17;background:var(--mol);color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:94%;z-index:10}
+#timer[hidden]{display:none}
+#timer .tl{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:10px}
+#timer .tt{font-weight:700;font-size:20px;white-space:nowrap;margin-right:10px;-webkit-font-feature-settings:"tnum";font-feature-settings:"tnum"}
+#timer button{border:0;border-radius:999px;min-height:44px;padding:0 14px;margin-left:6px;background:rgba(255,255,255,.14);font-weight:600;white-space:nowrap;-webkit-appearance:none}
+#timer.up{background:#c4401f;background:var(--acc);-webkit-animation:pulse 1s ease-in-out infinite alternate;animation:pulse 1s ease-in-out infinite alternate}
+@-webkit-keyframes pulse{to{box-shadow:0 0 0 10px rgba(196,64,31,.25)}}
+@keyframes pulse{to{box-shadow:0 0 0 10px rgba(196,64,31,.25)}}
+</style>
+<footer class="foot band"><div class="w">
+  <p>Scones and gingerbread adapted from <a href="https://smittenkitchen.com/">Smitten Kitchen</a>. The first five also live on the <a href="https://jacobalindsey-stack.github.io/kitchen/">kitchen clock</a>.</p>
+  <p>Tap an ingredient to tick it off and a step to mark it done. Ticks are saved in this browser only.</p>
+</div></footer>
+
+<div id="timer" role="status" hidden>
+  <span class="tl"></span><span class="tt"></span>
+  <button type="button" class="tp">+1 min</button>
+  <button type="button" class="tx">Stop</button>
+</div>
+
+<audio id="chime" src="chime.wav" preload="auto" loop></audio>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'kitchen-recipes-v1';
+  var state = {};
+  try { state = JSON.parse(window.localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+  function save() { try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ } }
+  function slot(sec) { if (!state[sec.id]) { state[sec.id] = { i: [], s: [] }; } return state[sec.id]; }
+  function each(list, fn) { for (var i = 0; i < list.length; i++) { fn(list[i], i); } }
+  function hasCls(el, c) { return (' ' + ((el.getAttribute && el.getAttribute('class')) || '') + ' ').indexOf(' ' + c + ' ') > -1; }
+  function up(el, test) { while (el && el !== document) { if (el.nodeType === 1 && test(el)) { return el; } el = el.parentNode; } return null; }
+  function byCls(c) { return function (el) { return hasCls(el, c); }; }
+  function byTag(t) { return function (el) { return el.tagName === t; }; }
+  function flip(list, n, on) { var out = []; each(list, function (x) { if (x !== n) { out.push(x); } }); if (on) { out.push(n); } return out; }
+  function pad2(n) { return n < 10 ? '0' + n : '' + n; }
+
+  // number every tick and step, then restore what this browser saved
+  each(document.querySelectorAll('.rec'), function (sec) {
+    var st = state[sec.id] || { i: [], s: [] };
+    each(sec.querySelectorAll('.ck'), function (b, n) {
+      b.setAttribute('data-n', n);
+      b.setAttribute('aria-pressed', st.i.indexOf(n) > -1 ? 'true' : 'false');
+    });
+    each(sec.querySelectorAll('.steps li'), function (li, n) {
+      li.setAttribute('data-n', n);
+      if (st.s.indexOf(n) > -1) { li.classList.add('done'); }
+    });
+  });
+
+  function toggleStep(li) {
+    var on = !li.classList.contains('done');
+    if (on) { li.classList.add('done'); } else { li.classList.remove('done'); }
+    var s = slot(up(li, byCls('rec')));
+    s.s = flip(s.s, +li.getAttribute('data-n'), on);
+    save();
+  }
+
+  /* timer and sound: an audio file first (iOS doesn't mute it with the side switch), synthesized chime as backup */
+  var pill = document.getElementById('timer');
+  var tl = pill.querySelector('.tl'), tt = pill.querySelector('.tt');
+  var audioEl = document.getElementById('chime');
+  var end = 0, tickIv = 0, synthIv = 0, ringing = false, unlocked = false, ac = null;
+
+  function fmt(ms) {
+    var s = Math.ceil(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60);
+    return h ? h + ':' + pad2(m) + ':' + pad2(s % 60) : m + ':' + pad2(s % 60);
+  }
+  function quiet(p) { if (p && p.then) { p.then(null, function () {}); } }
+  function unlock() {
+    if (audioEl && !unlocked && !ringing) {
+      try { quiet(audioEl.play()); audioEl.pause(); unlocked = true; } catch (e) { /* try on the next tap */ }
+    }
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (AC && !ac) { ac = new AC(); }
+      if (ac && ac.resume) { quiet(ac.resume()); }
+    } catch (e) { ac = null; }
+  }
+  function tone(f, t) {
+    var o = ac.createOscillator(), g = ac.createGain ? ac.createGain() : ac.createGainNode();
+    o.type = 'triangle';
+    o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.7);
+    o.connect(g);
+    g.connect(ac.destination);
+    if (o.start) { o.start(t); o.stop(t + 0.8); } else { o.noteOn(t); o.noteOff(t + 0.8); }
+  }
+  function synthChime() {
+    if (!ac) { return; }
+    try { var t = ac.currentTime + 0.02; tone(1046.5, t); tone(1318.5, t + 0.18); tone(1568, t + 0.36); } catch (e) { /* no sound */ }
+  }
+  function synth() { if (!synthIv && ringing) { synthChime(); synthIv = setInterval(synthChime, 2000); } }
+  function soundOn() {
+    var started = false;
+    if (audioEl) {
+      try { audioEl.currentTime = 0; } catch (e) { /* not loaded yet */ }
+      try {
+        var p = audioEl.play();
+        started = true;
+        if (p && p.then) { p.then(null, synth); }
+      } catch (e) { started = false; }
+    }
+    setTimeout(function () { if (ringing && (!started || audioEl.paused)) { synth(); } }, 600);
+  }
+  function soundOff() {
+    clearInterval(synthIv);
+    synthIv = 0;
+    if (audioEl) { try { audioEl.pause(); audioEl.currentTime = 0; } catch (e) { /* ignore */ } }
+  }
+  function stopAll() { clearInterval(tickIv); ringing = false; soundOff(); pill.classList.remove('up'); }
+  function tick() {
+    var left = end - new Date().getTime();
+    if (left > 0) { tt.textContent = fmt(left); return; }
+    clearInterval(tickIv);
+    tt.textContent = 'Time\u2019s up';
+    pill.classList.add('up');
+    ringing = true;
+    soundOn();
+  }
+  function run() { clearInterval(tickIv); tick(); tickIv = setInterval(tick, 250); }
+  function startTimer(min, label) {
+    stopAll();
+    end = new Date().getTime() + min * 60000;
+    tl.textContent = label;
+    pill.hidden = false;
+    run();
+  }
+  pill.querySelector('.tp').addEventListener('click', function () {
+    var base = ringing ? new Date().getTime() : end;
+    if (ringing) { stopAll(); }
+    end = base + 60000;
+    run();
+  }, false);
+  pill.querySelector('.tx').addEventListener('click', function () { stopAll(); pill.hidden = true; }, false);
+
+  document.addEventListener('click', function (e) {
+    unlock();
+    var t = up(e.target, byCls('t'));
+    if (t) { startTimer(+t.getAttribute('data-m'), up(t, byCls('rec')).querySelector('h2').textContent); return; }
+    var ck = up(e.target, byCls('ck'));
+    if (ck) {
+      var on = ck.getAttribute('aria-pressed') !== 'true';
+      ck.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var s = slot(up(ck, byCls('rec')));
+      s.i = flip(s.i, +ck.getAttribute('data-n'), on);
+      save();
+      return;
+    }
+    var clr = up(e.target, byCls('clear'));
+    if (clr) {
+      var sec = up(clr, byCls('rec'));
+      delete state[sec.id];
+      save();
+      each(sec.querySelectorAll('.ck'), function (b) { b.setAttribute('aria-pressed', 'false'); });
+      each(sec.querySelectorAll('.steps li'), function (li) { li.classList.remove('done'); });
+      return;
+    }
+    var li = up(e.target, byTag('LI'));
+    if (li && up(li, byCls('steps')) && !up(e.target, byTag('A'))) { toggleStep(li); }
+  }, false);
+  document.addEventListener('keydown', function (e) {
+    var li = e.target;
+    if (li && li.tagName === 'LI' && up(li, byCls('steps')) && (e.key === 'Enter' || e.key === ' ' || e.keyCode === 13 || e.keyCode === 32)) {
+      e.preventDefault();
+      toggleStep(li);
+    }
+  }, false);
+})();
+</script>
+</body>
+</html>
