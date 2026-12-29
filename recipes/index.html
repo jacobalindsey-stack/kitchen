@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Kitchen recipes</title>
+<title>Cold Butter, Hot Pan</title>
 <meta name="claude:search" content="A home recipe site with seven recipes: buttermilk biscuits, pancakes, cinnamon sugar scones, crepes, skillet cornbread, a half batch of spicy gingerbread cookies and pecan sticky buns with a game-plan timeline. Each recipe has a tick-off ingredient list, step-by-step method and tap-to-start kitchen timers. It opens with an illustrated sheet pan of the seven bakes on a molasses-brown band, like a cookbook cover.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,8 +33,7 @@ a{color:#c4401f;color:var(--acc)}
 <style>
 .hero{background:#4a2a17;background:var(--mol);color:#fbf3ea;padding-bottom:32px}
 .top{display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;-webkit-flex-wrap:wrap;flex-wrap:wrap}
-.brand{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:20px;color:#f6c453;margin-right:20px}
-.nav{display:-webkit-flex;display:flex;margin-left:auto;max-width:100%}
+.nav{display:-webkit-flex;display:flex;margin-left:-12px;max-width:-webkit-calc(100% + 12px);max-width:calc(100% + 12px)}
 .nav a{-webkit-flex:none;flex:none;color:#fbf3ea;text-decoration:none;font-weight:600;font-size:15px;padding:10px 12px;border-radius:999px}
 .nav a:hover{background:rgba(255,255,255,.12)}
 .hero h1{font-size:46px;margin-top:30px;color:#fff}
@@ -49,12 +48,11 @@ a{color:#c4401f;color:var(--acc)}
 <header class="hero band">
   <div class="w">
     <div class="top">
-      <div class="brand">Kitchen</div>
       <nav class="nav scroll" aria-label="Recipes">
         <a href="#biscuits">Biscuits</a><a href="#pancakes">Pancakes</a><a href="#scones">Scones</a><a href="#crepes">Crepes</a><a href="#cornbread">Cornbread</a><a href="#gingerbread">Gingerbread</a><a href="#stickybuns">Sticky buns</a>
       </nav>
     </div>
-    <h1>Kitchen recipes</h1>
+    <h1>Cold Butter, Hot Pan</h1>
     <p>Seven we keep making, written out step by step. Tap anything on the sheet pan to jump to it.</p>
     <div class="panwrap"><div class="panbox"><svg class="pan" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1200 560" role="img" aria-label="A sheet pan holding biscuits, pancakes, scones, crepes, a skillet of cornbread, a gingerbread snowflake and a pan of sticky buns">
       <defs>
@@ -165,6 +163,8 @@ a{color:#c4401f;color:var(--acc)}
 .rec{border-bottom:1px solid #eadfd3;border-bottom-color:var(--line)}
 .rh{background:#f6c453;background:var(--hd);color:#1f1711;color:var(--hdink);padding-top:30px;padding-bottom:30px}
 .rh h2{font-size:42px}
+.by{margin:8px 0 0;font-size:16px;font-weight:500}
+.by a{color:inherit;text-decoration:underline}
 .meta{display:-webkit-flex;display:flex;-webkit-flex-wrap:wrap;flex-wrap:wrap;margin:6px 0 0;padding:0;list-style:none}
 .meta li{font-size:15px;font-weight:600;padding:6px 12px;margin:8px 8px 0 0;border-radius:999px;background:rgba(31,23,17,.1);background:var(--chip)}
 .meta .half{background:#c4401f;background:var(--acc);color:#fff}
@@ -195,6 +195,7 @@ a{color:#c4401f;color:var(--acc)}
 <section class="rec" id="biscuits">
   <div class="rh band"><div class="w">
     <h2>Biscuits 2026</h2>
+    <p class="by">Adapted from Edna Lewis</p>
     <ul class="meta"><li>Standard recipe for 2 people</li><li>Oven 425°F</li><li>Bake 12–15 min</li></ul>
   </div></div>
   <div class="band"><div class="w body">
@@ -263,6 +264,7 @@ a{color:#c4401f;color:var(--acc)}
 <section class="rec" id="scones">
   <div class="rh band"><div class="w">
     <h2>Cinnamon Sugar Scones</h2>
+    <p class="by">Adapted from <a href="https://smittenkitchen.com/2019/09/cinnamon-sugar-scones/">Smitten Kitchen</a></p>
     <ul class="meta"><li>Standard recipe for 6 scones</li><li>Oven 375°F</li><li>Bake 15–17 min</li></ul>
   </div></div>
   <div class="band"><div class="w body">
@@ -296,7 +298,6 @@ a{color:#c4401f;color:var(--acc)}
         <li tabindex="0">Pat the dough into a round about 1 inch thick and cut it into 6 wedges. Set them on the sheet and sprinkle with the last tablespoon of sugar.</li>
         <li tabindex="0">Bake <button class="t" type="button" data-m="15">15–17 minutes</button>, until golden at the edges.</li>
       </ol>
-      <p class="src">Adapted from <a href="https://smittenkitchen.com/2019/09/cinnamon-sugar-scones/">Smitten Kitchen's cinnamon sugar scones</a>.</p>
     </div>
   </div></div>
 </section>
@@ -370,6 +371,7 @@ a{color:#c4401f;color:var(--acc)}
 <section class="rec" id="gingerbread">
   <div class="rh band"><div class="w">
     <h2>Spicy Gingerbread Cookies</h2>
+    <p class="by">Adapted from <a href="https://smittenkitchen.com/2010/12/spicy-gingerbread-cookies/">Smitten Kitchen</a></p>
     <ul class="meta"><li class="half">Half batch</li><li>About 8 large (7-inch) cookies</li><li>Oven 350°F</li><li>Chill 1 hr</li><li>Bake 12–14 min</li></ul>
   </div></div>
   <div class="band"><div class="w body">
@@ -418,7 +420,7 @@ a{color:#c4401f;color:var(--acc)}
           <li tabindex="0">Beat 2 cups powdered sugar, 1 1/2 tablespoons meringue powder and 2 1/2 tablespoons water on medium until thick, glossy and holding a peak, 5 to 7 minutes.</li>
           <li tabindex="0">For outlines, use it as is. To flood the centers, stir in water a few drops at a time until it settles flat in about 10 seconds. Keep it covered; it crusts fast.</li>
         </ol>
-        <p class="src">The icing isn't part of the original recipe, which points to a separate royal icing. Cookies adapted from <a href="https://smittenkitchen.com/2010/12/spicy-gingerbread-cookies/">Smitten Kitchen's spicy gingerbread cookies</a>.</p>
+        <p class="src">The icing isn't part of the original recipe, which points to a separate royal icing.</p>
       </div>
     </div>
   </div></div>
@@ -448,6 +450,7 @@ a{color:#c4401f;color:var(--acc)}
 <section class="rec" id="stickybuns">
   <div class="rh band"><div class="w">
     <h2>Pecan Sticky Buns</h2>
+    <p class="by">Adapted from <a href="https://smittenkitchen.com/2015/02/pecan-sticky-buns-news/">Smitten Kitchen</a></p>
     <ul class="meta"><li>12 buns</li><li>Deep 9×13-inch dish</li><li>Oven 350°F</li><li>Bake 30–40 min</li><li>3–5 hours, or overnight</li></ul>
   </div></div>
   <div class="plan band"><div class="w">
@@ -533,7 +536,6 @@ a{color:#c4401f;color:var(--acc)}
         <li tabindex="0">Set a tray over the dish and flip it in one confident move. Spoon any caramel left in the dish over the buns.</li>
       </ol>
       <p class="tip">The caramel is molten when you flip. Wear oven mitts and turn the dish away from you.</p>
-      <p class="src">Adapted from <a href="https://smittenkitchen.com/2015/02/pecan-sticky-buns-news/">Smitten Kitchen's pecan sticky buns</a>.</p>
     </div>
   </div></div>
 </section>
@@ -552,7 +554,7 @@ a{color:#c4401f;color:var(--acc)}
 @keyframes pulse{to{box-shadow:0 0 0 10px rgba(196,64,31,.25)}}
 </style>
 <footer class="foot band"><div class="w">
-  <p>Scones, gingerbread and sticky buns adapted from <a href="https://smittenkitchen.com/">Smitten Kitchen</a>. The first five also live on the <a href="https://jacobalindsey-stack.github.io/kitchen/">kitchen clock</a>.</p>
+  <p>Biscuits adapted from Edna Lewis. Scones, gingerbread and sticky buns adapted from <a href="https://smittenkitchen.com/">Smitten Kitchen</a>. The first five also live on the <a href="https://jacobalindsey-stack.github.io/kitchen/">kitchen clock</a>.</p>
   <p>Tap an ingredient to tick it off and a step to mark it done. Ticks are saved in this browser only.</p>
 </div></footer>
 
