@@ -201,6 +201,7 @@ a{color:#c4401f;color:var(--acc)}
 .t{display:inline;border:0;padding:2px 10px;border-radius:999px;background:#fde7d9;background:var(--tbg);color:#c4401f;color:var(--acc);font-weight:700;white-space:nowrap;-webkit-appearance:none}
 .t::before{content:"\25B6\FE0E\00a0";font-size:.75em}
 .tip{margin:18px 0 0;padding:14px 16px;border-left:4px solid #f6c453;background:#fffaf0;background:var(--tip);max-width:68ch}
+.key{margin:0 0 14px}
 .src{margin:14px 0 0;font-size:15px;color:#6b5a4c;color:var(--mute)}
 .clear{margin-top:4px;border:1px solid #eadfd3;border-color:var(--line);background:none;border-radius:999px;padding:10px 16px;font-size:15px;font-weight:600;color:var(--mute);min-height:44px;-webkit-appearance:none}
 .sub{margin-top:28px}
@@ -220,7 +221,6 @@ a{color:#c4401f;color:var(--acc)}
         <li><button class="ck" type="button">1 tablespoon sugar</button></li>
         <li><button class="ck" type="button">1 tablespoon baking powder</button></li>
         <li><button class="ck" type="button">1 teaspoon (5 grams) table salt</button></li>
-        <li><button class="ck" type="button">3/4 teaspoon baking soda</button></li>
         <li><button class="ck" type="button">8 tablespoons (125 grams) chilled unsalted butter, cut into small chunks</button></li>
         <li><button class="ck" type="button">3/4 cup (175 ml) buttermilk</button></li>
       </ul>
@@ -228,16 +228,18 @@ a{color:#c4401f;color:var(--acc)}
     </div>
     <div class="steps">
       <h3>Method</h3>
+      <p class="tip key"><b>The key is the folding.</b> Roll the dough out to 8.5 × 11 inches, fold it in thirds, roll it out again, then fold it in half.</p>
       <ol>
         <li tabindex="0">Heat the oven to 425°F and line a baking sheet with parchment.</li>
-        <li tabindex="0">Whisk the flour, sugar, baking powder, salt and baking soda in a large bowl.</li>
+        <li tabindex="0">Whisk the flour, sugar, baking powder and salt in a large bowl.</li>
         <li tabindex="0">Add the cold butter and work it in with a pastry cutter or your fingertips until the biggest pieces are the size of peas. Move quickly so it stays cold.</li>
         <li tabindex="0">Pour in the buttermilk and stir with a fork just until a shaggy dough forms. A few dry bits are fine.</li>
-        <li tabindex="0">Turn the dough onto a floured counter and pat it into a rectangle about 1 inch thick. Fold it in half, pat it out again, and repeat twice more to build layers.</li>
-        <li tabindex="0">Pat it to about 3/4 inch and cut straight down with a floured cutter, without twisting. Set the biscuits on the sheet so they just touch.</li>
+        <li tabindex="0">On a floured counter, roll the dough out to 8.5 × 11 inches, the size of a sheet of paper. Fold it in thirds, like a letter.</li>
+        <li tabindex="0">Roll it out again, then fold it in half.</li>
+        <li tabindex="0">Cut straight down with a floured cutter, without twisting. Set the biscuits on the sheet so they just touch.</li>
         <li tabindex="0">Bake <button class="t" type="button" data-m="12">12–15 minutes</button>, until tall and deep golden.</li>
       </ol>
-      <p class="tip">Cold butter makes the layers. If the kitchen is warm, chill the cut biscuits for 10 minutes before they go in.</p>
+      <p class="tip">Cold butter matters too. If the kitchen is warm, chill the cut biscuits for 10 minutes before they go in.</p>
     </div>
   </div></div>
 </section>
@@ -631,6 +633,7 @@ a{color:#c4401f;color:var(--acc)}
   var KEY = 'kitchen-recipes-v1';
   var state = {};
   try { state = JSON.parse(window.localStorage.getItem(KEY)) || {}; } catch (e) { state = {}; }
+  if (state.v !== 2) { delete state.biscuits; state.v = 2; }
   function save() { try { window.localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode */ } }
   function slot(sec) { if (!state[sec.id]) { state[sec.id] = { i: [], s: [] }; } return state[sec.id]; }
   function each(list, fn) { for (var i = 0; i < list.length; i++) { fn(list[i], i); } }
